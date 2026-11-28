@@ -1,0 +1,32 @@
+name: OCR candidate artifact only (NO DEPLOYMENT)
+on:
+  push:
+    branches: ['release/ocr-v9-candidate']
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/release/ocr-v9-candidate'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable production components
+        run: |
+          git diff --exit-code ade84003c27df325daab40d3b8a11f989eae8544 HEAD -- auth-config.js auth.js cloud-sync.js rpc-restore.js sync-health.js restore-dry-run.js backup-preview.js manifest.webmanifest assets icons
+      - name: Build local OCR runtime and run regression
+        run: bash scripts/build_ocr_candidate.sh
+      - name: Package candidate without publishing
+        run: python3 scripts/package_ocr_candidate.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mycar-ocr-v9-candidate-NOT-DEPLOYED
+          path: candidate-output/
+          if-no-files-found: error
+          retention-days: 14
