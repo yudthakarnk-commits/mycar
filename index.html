@@ -151,6 +151,14 @@
         #mycar-app-shell > header.mycar-v341-header > .mycar-v341-actions{gap:2px}
       }
     </style>
+<style id="receipt-review-polish">
+#receipt-apply:disabled{background:#94a3b8!important;color:#fff!important;cursor:not-allowed;opacity:.8}
+#receipt-confirm-box:not([hidden]){display:block}
+.receipt-notice{padding:7px 9px;margin-top:6px;border-radius:7px;line-height:1.4}
+.receipt-notice-error{background:#fee2e2;color:#991b1b;font-weight:600}
+.receipt-notice-warning{background:#fef3c7;color:#92400e}
+.receipt-notice-info{background:#e0f2fe;color:#075985}
+</style>
 </head>
 <body data-environment="release-candidate" class="bg-slate-950 flex justify-center items-center min-h-screen p-0 sm:p-4">
 
@@ -477,11 +485,16 @@
                                     <div class="w-10 h-10 bg-emerald-600 text-white rounded-full flex items-center justify-center shadow-md">
                                         <svg aria-hidden="true" focusable="false" class="app-icon text-sm" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M149.1 64.8L138.7 96 64 96C28.7 96 0 124.7 0 160L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-256c0-35.3-28.7-64-64-64l-74.7 0L362.9 64.8C356.4 45.2 338.1 32 317.4 32L194.6 32c-20.7 0-39 13.2-45.5 32.8zM256 192a96 96 0 1 1 0 192 96 96 0 1 1 0-192z"></path></svg>
                                     </div>
-                                    <span class="text-xs font-bold text-emerald-800">View Fuel Receipt / Slip</span>
-                                    <span class="text-[10px] text-emerald-600">Select a photo to check it and enter the values below</span>
+                                    <span class="text-xs font-bold text-emerald-800">Scan Fuel Receipt / Slip · V9</span>
+                                    <span class="text-[10px] text-emerald-600">Select a photo for local OCR. Review before applying.</span>
                                 </label>
                                 <p id="receipt-status" class="text-[10px] text-emerald-700 mt-2 hidden"></p>
                                 <img id="receipt-preview" alt="Selected receipt" class="hidden mx-auto mt-2 max-h-48 rounded-xl object-contain" />
+                                <button type="button" id="receipt-offline" style="margin-top:8px;text-decoration:underline;font-size:12px">Prepare offline OCR</button>
+                                <div id="receipt-review" hidden style="text-align:left;font-size:12px;line-height:1.6;overflow-wrap:anywhere;margin-top:8px" aria-live="polite"></div>
+                                <div id="receipt-plate-box" hidden><label for="receipt-plate-confirm">Actual plate printed on receipt</label><input id="receipt-plate-confirm" autocomplete="off" class="w-full bg-white border rounded-xl px-3 py-2"></div>
+                                <label id="receipt-confirm-box" hidden style="margin:8px 0;font-size:12px"><input type="checkbox" id="receipt-confirm"> I checked the values against the receipt</label>
+                                <button type="button" id="receipt-apply" hidden disabled class="w-full bg-emerald-600 text-white font-bold py-2 rounded-xl">Apply to Fuel Record (no save)</button>
                             </div>
 
                             <div class="grid grid-cols-2 gap-3">
@@ -491,7 +504,7 @@
                                 </div>
                                 <div class="space-y-1">
                                     <label class="text-xs font-semibold text-slate-600">Quantity (Liters)</label>
-                                    <input type="number" step="0.01" id="fuel-liters" placeholder="e.g. 35.5" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <input type="number" step="0.001" id="fuel-liters" placeholder="e.g. 35.5" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-3">
@@ -757,7 +770,7 @@
                         <p class="text-[10px] leading-5 text-slate-500 mt-1">Reference rates provided by <a class="underline" target="_blank" rel="noopener noreferrer" href="https://www.exchangerate-api.com">ExchangeRate-API</a>. Amounts entered and exported remain MYR; only on-screen values are converted.</p>
                     </div>
                     <div class="pt-2 space-y-2">
-                        <div class="text-center text-[11px] text-slate-500">MYCAR v3.5.0-rc.2-production.1</div>
+                        <div class="text-center text-[11px] text-slate-500">MYCAR v3.5.0-ocr-v9-candidate.1</div>
                         <button type="button" onclick="checkMYCARUpdates()" class="w-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold py-2.5 rounded-xl text-xs transition">Check for app updates</button>
                         <button id="install-app-btn" onclick="installMYCAR()" class="hidden w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Install MYCAR App</button>
                         <p id="install-hint" class="text-[11px] text-slate-500">On Android: browser menu → Install app. On iPhone: Share → Add to Home Screen.</p>
@@ -852,7 +865,9 @@
     <script src="./restore-dry-run.js?v=3.5.0-rc.2-production.1" defer></script>
     <script src="./backup-preview.js?v=3.5.0-rc.2-production.1" defer></script>
     <script src="./rpc-restore.js?v=3.5.0-rc.2-production.1" defer></script>
-    <script src="./app.js?v=3.5.0-rc.2-production.1" defer></script>
+    <script src="./app.js?v=3.5.0-ocr-v9-candidate.1" defer></script>
+    <script src="./receipt-guard.js?v=3.5.0-ocr-v9-candidate.1" defer></script>
+    <script src="./receipt-integrated-ui.js?v=3.5.0-ocr-v9-candidate.1" defer></script>
     <script src="./vehicle-photos.js?v=3.5.0-rc.2-production.1" defer></script>
     <script src="./tng-import.js?v=3.5.0-rc.2-production.1" defer></script>
 </body>
