@@ -24,6 +24,11 @@ jobs:
         run: bash scripts/build_ocr_candidate.sh
       - name: Package candidate without publishing
         run: python3 scripts/package_ocr_candidate.py
+      - name: Install Chromium for isolated compatibility test
+        working-directory: paddle-local
+        run: npx playwright install --with-deps chromium
+      - name: Test actual packaged candidate in browser without database
+        run: node paddle-local/candidate-browser-test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: mycar-ocr-v9-candidate-NOT-DEPLOYED
