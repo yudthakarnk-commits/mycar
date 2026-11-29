@@ -343,6 +343,7 @@
         }
 
         function switchActiveVehicle(id) {
+            window.MYCARService?.clear();
             closeModal();
             dbData.activeVehicleId = id;
             saveData();
@@ -405,6 +406,7 @@
 
         function refreshActiveView() {
             updateRemindersBanner();
+            window.MYCARService?.render();
             updateDashboard();
             renderFuelList();
             renderMaintenanceList();
@@ -830,6 +832,7 @@
 
             if(type==='tax') {document.getElementById('tax-type').value='Toll Pass / RFID / SmartTAG';updateExpenseFields();}
             if (type === 'trip') fillSuggestedTripStart(true);
+            window.MYCARService?.resetControl();
             modal.classList.remove('hidden');
         }
 
@@ -939,6 +942,7 @@
             } else if(type==='maintenance') {
                 put('maint-odometer',item.odometer); put('maint-cost',item.cost); put('maint-type',item.type);
                 put('maint-garage',item.garage); put('maint-notes',item.notes);
+                window.MYCARService?.resetControl();
             } else if(type==='tax') {
                 // Preserve imported types when editing older statements.
             const typeSelect=document.getElementById('tax-type');
@@ -983,6 +987,7 @@
                 const garage = document.getElementById('maint-garage').value;
                 const notes = document.getElementById('maint-notes').value;
 
+                if(window.MYCARService && !window.MYCARService.beforeMaintenance(activeVeh,{id,date,odometer:odo,type:mType}))return false;
                 upsertRecord('maintenance', { id, vehicleId: activeVeh.id, date, odometer: odo, cost, type: mType, garage, notes });
                 if (mType === 'Tire Replacement') {
                     activeVeh.lastTireChangeOdometer = odo;
@@ -1083,7 +1088,7 @@
                 alert('Please check odometer and tyre mileage values.'); return;
             }
             const id = document.getElementById('veh-id').value || uniqueId('v');
-            const data={ id, name:name.trim(), plate:plate.trim(), defaultFuel:fuel, currentOdometer:odo, tireMileageLimit:tireLimit, lastTireChangeOdometer:lastTireOdo };
+            const data={ ...dbData.vehicles.find(v=>v.id===id), id, name:name.trim(), plate:plate.trim(), defaultFuel:fuel, currentOdometer:odo, tireMileageLimit:tireLimit, lastTireChangeOdometer:lastTireOdo };
             const index=dbData.vehicles.findIndex(v=>v.id===id);
             if(index>=0) dbData.vehicles[index]=data;
             else dbData.vehicles.push(data);
@@ -1226,6 +1231,7 @@
 
         function lockMYCARAfterLogout() {
             window.MYCARNews?.reset();
+            window.MYCARService?.clear();
             closeModal(); // cancel OCR, revoke the preview URL and hide the form
             document.getElementById('entry-form').reset();
             MYCARCloud.stop();
@@ -1277,6 +1283,7 @@
 (function(){
   'use strict';
   const releases=Object.freeze([
+    {id:'service-reminder-v1',date:null,title:'Smart Service Reminder',description:'Configure service intervals for each vehicle. The Service tab shows an amber or red badge when maintenance approaches or is due.'},
     {id:'whats-new-v1',date:null,title:"What's New",description:'Feature updates now appear in the notification bell. Tap the MYCAR logo to open App Logo & Brand.'},
     {id:'ocr-v9',date:'2026-11-29',title:'Fuel Receipt Scanner V9',description:'Scan fuel receipts, review extracted fields and save manually. Warm offline scanning is available after preparing the OCR package.'}
   ]);
@@ -1319,4 +1326,31 @@
   el('mycar-news-button').addEventListener('click',open);
   el('mycar-news-close').addEventListener('click',()=>el('mycar-news-dialog').close());
   el('mycar-news-dialog').addEventListener('close',()=>{if(!el('mycar-app-shell').hidden)el('mycar-news-button').focus();});
+})();
+
+/* MYCAR Smart Service Reminder V1 */
+(function(){
+'use strict';
+const el=id=>document.getElementById(id);
+const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
+const day=s=>Date.parse(s+'T00:00:00Z')/86400000;
+const nonneg=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0;
+const int=(n,max)=>nonneg(n)&&Number.isInteger(n)&&n<=max;
+function addMonths(s,n){const d=new Date(s+'T00:00:00Z'),dd=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+n);const end=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(dd,end));return d.toISOString().slice(0,10);}
+function valid(r,today){return !!r&&r.enabled===true&&int(r.intervalKm,1000000)&&int(r.intervalMonths,120)&&int(r.warningKm,1000000)&&int(r.warningDays,3650)&&(r.intervalKm>0||r.intervalMonths>0)&&(!r.intervalKm||(nonneg(r.lastServiceOdometer)&&r.warningKm<=r.intervalKm))&&(!r.intervalMonths||(validDate(r.lastServiceDate)&&r.lastServiceDate<=today));}
+function currentOdo(v,data,today){const readings=[v.currentOdometer];for(const [k,f] of [['fuel','odometer'],['maintenance','odometer'],['trips','endOdometer']])for(const x of data[k]||[])if(x.vehicleId===v.id&&validDate(x.date)&&x.date<=today)readings.push(x[f]);return Math.max(0,...readings.filter(nonneg));}
+function evaluate(v,data,today){const r=v.serviceReminder;if(!valid(r,today))return {state:'unconfigured'};const current=currentOdo(v,data,today),nextKm=r.intervalKm?r.lastServiceOdometer+r.intervalKm:null,nextDate=r.intervalMonths?addMonths(r.lastServiceDate,r.intervalMonths):null,km=nextKm===null?null:nextKm-current,days=nextDate===null?null:day(nextDate)-day(today);const overdue=(km!==null&&km<0)||(days!==null&&days<0),due=(km!==null&&km<=0)||(days!==null&&days<=0),soon=(km!==null&&km<=r.warningKm)||(days!==null&&days<=r.warningDays);return {state:overdue?'overdue':due?'due':soon?'soon':'normal',current,nextKm,nextDate,km,days};}
+function account(){return STORAGE_KEY&&AuthManager.currentUser&&STORAGE_KEY===('mycar_auth_v1:'+AuthManager.projectId+':'+AuthManager.currentUser.id)?STORAGE_KEY:null;}
+let context=null;
+const labels={unconfigured:'Not configured / disabled',normal:'Normal',soon:'Due soon',due:'Service due',overdue:'Overdue'};
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:1});
+function render(){const badge=el('mycar-service-badge'),banner=el('mycar-service-banner'),status=el('mycar-service-status'),detail=el('mycar-service-detail'),nav=el('nav-maintenance');if(!badge||!banner||!status||!detail)return;const v=getActiveVehicle(),s=account()?evaluate(v,dbData,localToday()):{state:'unconfigured'},alert=['soon','due','overdue'].includes(s.state),level=s.state==='soon'?'soon':alert?'due':'normal';badge.hidden=!alert;badge.dataset.level=level;banner.hidden=!alert;banner.dataset.level=level;status.dataset.level=level;status.textContent=labels[s.state];nav?.setAttribute('aria-label','Service: '+labels[s.state]);const r=v.serviceReminder;let parts=[];if(s.state!=='unconfigured'){parts.push('Current: '+fmt(s.current)+' km');if(nonneg(r.lastServiceOdometer))parts.push('Last service: '+fmt(r.lastServiceOdometer)+' km');if(validDate(r.lastServiceDate))parts.push('Last date: '+r.lastServiceDate);if(s.nextKm!==null)parts.push('Next: '+fmt(s.nextKm)+' km ('+fmt(Math.abs(s.km))+' km '+(s.km<0?'overdue':'remaining')+')');if(s.nextDate!==null)parts.push('Due date: '+s.nextDate+' ('+Math.abs(s.days)+' days '+(s.days<0?'overdue':'remaining')+')');}detail.textContent=parts.join(' · ')||'Configure a schedule for this vehicle.';banner.textContent=labels[s.state]+': '+parts.join(' · ');el('mycar-service-mark').disabled=s.state==='unconfigured';}
+function clear(){context=null;if(el('mycar-service-dialog')?.open)el('mycar-service-dialog').close();if(el('mycar-service-badge'))el('mycar-service-badge').hidden=true;if(el('mycar-service-banner'))el('mycar-service-banner').hidden=true;}
+function open(){if(!account())return;const v=getActiveVehicle(),r=v.serviceReminder||{};context={account:account(),vehicle:v.id,baseline:JSON.stringify(r)};el('mycar-service-vehicle').textContent=v.name;el('sr-enabled').checked=r.enabled===true;for(const [id,k] of [['sr-odo','lastServiceOdometer'],['sr-date','lastServiceDate'],['sr-km','intervalKm'],['sr-months','intervalMonths'],['sr-warning-km','warningKm'],['sr-warning-days','warningDays']])el(id).value=r[k]??'';el('sr-date').max=localToday();el('sr-error').textContent='';el('mycar-service-dialog').showModal();}
+function readNumber(id){const value=el(id).value.trim();return value===''?null:Number(value);}
+function save(e){e.preventDefault();const v=getActiveVehicle(),err=el('sr-error');if(!context||context.account!==account()||context.vehicle!==v.id||context.baseline!==JSON.stringify(v.serviceReminder||{})){err.textContent='Vehicle or schedule changed. Close and reopen settings.';return;}const enabled=el('sr-enabled').checked,r={enabled,lastServiceOdometer:readNumber('sr-odo'),lastServiceDate:el('sr-date').value||null,intervalKm:readNumber('sr-km')??0,intervalMonths:readNumber('sr-months')??0,warningKm:readNumber('sr-warning-km')??0,warningDays:readNumber('sr-warning-days')??0};if(enabled&&(!valid(r,localToday())||(r.lastServiceDate!==null&&(!validDate(r.lastServiceDate)||r.lastServiceDate>localToday()))||(r.lastServiceOdometer!==null&&(!nonneg(r.lastServiceOdometer)||r.lastServiceOdometer>currentOdo(v,dbData,localToday()))))){err.textContent='Check the last service date and odometer, interval and warning values. At least one interval is required.';return;}v.serviceReminder=enabled?r:{...(v.serviceReminder||{}),enabled:false};saveData();el('mycar-service-dialog').close();context=null;refreshActiveView();}
+function resetControl(){const box=el('mycar-service-reset'),label=el('mycar-service-reset-label');if(!box||!label)return;const show=el('form-type').value==='maintenance'&&el('maint-type').value==='Scheduled Maintenance'&&valid(getActiveVehicle().serviceReminder,localToday())&&!el('form-id').value;box.checked=false;box.disabled=!show;label.hidden=!show;label.style.display=show?'block':'none';}
+function beforeMaintenance(v,entry){const box=el('mycar-service-reset');if(!box?.checked||box.disabled||entry.type!=='Scheduled Maintenance')return true;const r=v.serviceReminder,today=localToday();if(!account()||!valid(r,today)||el('form-id').value||!validDate(entry.date)||entry.date>today||!nonneg(entry.odometer)||entry.odometer<=0||(validDate(r.lastServiceDate)&&entry.date<r.lastServiceDate)||(nonneg(r.lastServiceOdometer)&&entry.odometer<r.lastServiceOdometer)){alert('Cannot reset the schedule from an older, future or invalid service record. Check the date and odometer.');return false;}v.serviceReminder={...r,lastServiceDate:entry.date,lastServiceOdometer:entry.odometer};return true;}
+window.MYCARService={evaluate,valid,addMonths,currentOdo,render,clear,resetControl,beforeMaintenance};
+el('mycar-service-config').addEventListener('click',open);el('mycar-service-form').addEventListener('submit',save);el('mycar-service-cancel').addEventListener('click',()=>el('mycar-service-dialog').close());el('mycar-service-dialog').addEventListener('close',()=>{context=null;});el('maint-type').addEventListener('change',resetControl);el('mycar-service-mark').addEventListener('click',()=>{if(!account()||!valid(getActiveVehicle().serviceReminder,localToday()))return;openModal('maintenance');el('maint-type').value='Scheduled Maintenance';resetControl();el('mycar-service-reset').checked=true;el('maint-odometer').value=currentOdo(getActiveVehicle(),dbData,localToday())||'';});window.addEventListener('focus',()=>{if(account())render();});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&account())render();});
 })();

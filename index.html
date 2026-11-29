@@ -164,6 +164,11 @@
 .mycar-v341-logo{cursor:pointer;padding:0}#mycar-news-button:focus-visible,.mycar-v341-logo:focus-visible{outline:2px solid #6ee7b7;outline-offset:2px}
 #mycar-news-dialog{box-sizing:border-box;width:min(92vw,420px);max-height:80vh;max-height:80dvh;overflow:auto;border:1px solid #cbd5e1;border-radius:20px;padding:20px;background:white;color:#0f172a;margin:auto;position:fixed;inset:0;box-shadow:0 20px 60px #0005}#mycar-news-dialog:not([open]){display:none}#mycar-news-dialog::backdrop{background:#0f172a99}#mycar-news-dialog h2{font-size:20px;font-weight:800}#mycar-news-dialog h3{font-size:15px;font-weight:700;margin:6px 0}#mycar-news-dialog article{border-bottom:1px solid #e2e8f0;padding:14px 0}#mycar-news-dialog p{font-size:13px;line-height:1.5;color:#475569}#mycar-news-dialog time{font-size:11px;color:#64748b}#mycar-news-close{width:100%;margin-top:16px;background:#047857;color:white;border-radius:12px;padding:10px;font-weight:700}
 </style>
+<style id="mycar-service-reminder-style">
+#nav-maintenance{position:relative}#mycar-service-badge{position:absolute;top:0;left:calc(50% + 7px);background:#b45309;color:white;font:bold 11px system-ui;border:1px solid white;border-radius:50%;width:17px;height:17px;display:grid;place-items:center;line-height:1}#mycar-service-badge[data-level="due"]{background:#b91c1c}#mycar-service-badge[hidden],#mycar-service-banner[hidden]{display:none!important}
+#mycar-service-card{background:white;border:1px solid #cbd5e1;border-radius:18px;padding:14px;font-size:13px;color:#334155}#mycar-service-card h3{font-size:15px;font-weight:800;color:#0f172a}#mycar-service-card p{margin:6px 0}#mycar-service-status[data-level="soon"]{color:#92400e}#mycar-service-status[data-level="due"]{color:#b91c1c}#mycar-service-banner{display:block;width:100%;text-align:left;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;color:#92400e;font-size:12px;font-weight:700;margin-bottom:8px}#mycar-service-banner[data-level="due"]{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+#mycar-service-dialog{position:fixed;inset:0;margin:auto;width:min(92vw,420px);max-height:85vh;max-height:85dvh;overflow:auto;border:1px solid #cbd5e1;border-radius:18px;padding:18px;background:white;color:#0f172a;box-sizing:border-box}#mycar-service-dialog:not([open]){display:none}#mycar-service-dialog::backdrop{background:#0f172a99}#mycar-service-dialog h2{font-weight:800;font-size:18px}#mycar-service-dialog label{display:block;margin-top:10px;font-size:12px;font-weight:600}#mycar-service-dialog input:not([type=checkbox]){display:block;width:100%;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:8px;margin-top:4px}#mycar-service-dialog p{font-size:12px;margin:8px 0}#mycar-service-dialog button,#mycar-service-card button{border-radius:9px;padding:9px 12px;font-weight:700;font-size:12px}#mycar-service-save,#mycar-service-config{background:#047857;color:white}#mycar-service-cancel,#mycar-service-mark{background:#e2e8f0;color:#334155}
+</style>
 </head>
 <body data-environment="release-candidate" class="bg-slate-950 flex justify-center items-center min-h-screen p-0 sm:p-4">
 
@@ -237,6 +242,7 @@
         <main id="main-content" role="main" class="flex-1 overflow-y-auto p-4 pb-24 space-y-4">
             
             <!-- Reminders Banner (Road Tax & Tire Health) -->
+            <button type="button" id="mycar-service-banner" hidden onclick="switchTab('maintenance')"></button>
             <div id="reminders-banner" class="space-y-2">
                 <!-- Dynamically populated reminders -->
             </div>
@@ -391,6 +397,10 @@
                         <span>Add Service</span>
                     </button>
                 </div>
+                <section id="mycar-service-card" aria-label="Service reminder">
+<h3>Scheduled Maintenance</h3><p id="mycar-service-status" role="status">Not configured</p><p id="mycar-service-detail"></p>
+<div class="flex gap-2"><button type="button" id="mycar-service-config">Configure</button><button type="button" id="mycar-service-mark">Mark Serviced</button></div>
+</section>
                 <div id="maintenance-list" class="space-y-2.5"></div>
             </div>
 
@@ -448,7 +458,7 @@
             </button>
             <button onclick="switchTab('maintenance')" id="nav-maintenance" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-slate-600 transition flex-1 py-1">
                 <svg aria-hidden="true" focusable="false" class="app-icon text-base" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M352 320c88.4 0 160-71.6 160-160c0-15.3-2.2-30.1-6.2-44.2c-3.1-10.8-16.4-13.2-24.3-5.3l-76.8 76.8c-3 3-7.1 4.7-11.3 4.7L336 192c-8.8 0-16-7.2-16-16l0-57.4c0-4.2 1.7-8.3 4.7-11.3l76.8-76.8c7.9-7.9 5.4-21.2-5.3-24.3C382.1 2.2 367.3 0 352 0C263.6 0 192 71.6 192 160c0 19.1 3.4 37.5 9.5 54.5L19.9 396.1C7.2 408.8 0 426.1 0 444.1C0 481.6 30.4 512 67.9 512c18 0 35.3-7.2 48-19.9L297.5 310.5c17 6.2 35.4 9.5 54.5 9.5zM80 408a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"></path></svg>
-                <span class="text-[10px] font-semibold">Service</span>
+                <span id="mycar-service-badge" hidden aria-hidden="true">!</span><span class="text-[10px] font-semibold">Service</span>
             </button>
             <button onclick="switchTab('tax')" id="nav-tax" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-slate-600 transition flex-1 py-1">
                 <svg aria-hidden="true" focusable="false" class="app-icon text-base" viewBox="0 0 384 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-288-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM64 80c0-8.8 7.2-16 16-16l64 0c8.8 0 16 7.2 16 16s-7.2 16-16 16L80 96c-8.8 0-16-7.2-16-16zm0 64c0-8.8 7.2-16 16-16l64 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-64 0c-8.8 0-16-7.2-16-16zm128 72c8.8 0 16 7.2 16 16l0 17.3c8.5 1.2 16.7 3.1 24.1 5.1c8.5 2.3 13.6 11 11.3 19.6s-11 13.6-19.6 11.3c-11.1-3-22-5.2-32.1-5.3c-8.4-.1-17.4 1.8-23.6 5.5c-5.7 3.4-8.1 7.3-8.1 12.8c0 3.7 1.3 6.5 7.3 10.1c6.9 4.1 16.6 7.1 29.2 10.9l.5 .1s0 0 0 0s0 0 0 0c11.3 3.4 25.3 7.6 36.3 14.6c12.1 7.6 22.4 19.7 22.7 38.2c.3 19.3-9.6 33.3-22.9 41.6c-7.7 4.8-16.4 7.6-25.1 9.1l0 17.1c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-17.8c-11.2-2.1-21.7-5.7-30.9-8.9c0 0 0 0 0 0c-2.1-.7-4.2-1.4-6.2-2.1c-8.4-2.8-12.9-11.9-10.1-20.2s11.9-12.9 20.2-10.1c2.5 .8 4.8 1.6 7.1 2.4c0 0 0 0 0 0s0 0 0 0s0 0 0 0c13.6 4.6 24.6 8.4 36.3 8.7c9.1 .3 17.9-1.7 23.7-5.3c5.1-3.2 7.9-7.3 7.8-14c-.1-4.6-1.8-7.8-7.7-11.6c-6.8-4.3-16.5-7.4-29-11.2l-1.6-.5s0 0 0 0c-11-3.3-24.3-7.3-34.8-13.7c-12-7.2-22.6-18.9-22.7-37.3c-.1-19.4 10.8-32.8 23.8-40.5c7.5-4.4 15.8-7.2 24.1-8.7l0-17.3c0-8.8 7.2-16 16-16z"></path></svg>
@@ -560,6 +570,7 @@
                                     <option value="Battery Replacement">Battery Replacement</option>
                                     <option value="General Repair / Other">General Repair / Other</option>
                                 </select>
+                                <label id="mycar-service-reset-label" hidden style="font-size:12px;display:block;margin-top:8px"><input type="checkbox" id="mycar-service-reset"> Reset scheduled maintenance reminder</label>
                             </div>
                             <div class="space-y-1">
                                 <label class="text-xs font-semibold text-slate-600">Workshop / Service Center</label>
@@ -775,7 +786,7 @@
                         <p class="text-[10px] leading-5 text-slate-500 mt-1">Reference rates provided by <a class="underline" target="_blank" rel="noopener noreferrer" href="https://www.exchangerate-api.com">ExchangeRate-API</a>. Amounts entered and exported remain MYR; only on-screen values are converted.</p>
                     </div>
                     <div class="pt-2 space-y-2">
-                        <div class="text-center text-[11px] text-slate-500">MYCAR v3.5.1-whats-new.1</div>
+                        <div class="text-center text-[11px] text-slate-500">MYCAR v3.5.2-service-reminder.1</div>
                         <button type="button" onclick="checkMYCARUpdates()" class="w-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold py-2.5 rounded-xl text-xs transition">Check for app updates</button>
                         <button id="install-app-btn" onclick="installMYCAR()" class="hidden w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Install MYCAR App</button>
                         <p id="install-hint" class="text-[11px] text-slate-500">On Android: browser menu → Install app. On iPhone: Share → Add to Home Screen.</p>
@@ -868,6 +879,19 @@
       <div id="mycar-news-list"></div>
       <button type="button" id="mycar-news-close">Close</button>
     </dialog>
+<dialog id="mycar-service-dialog" aria-labelledby="mycar-service-title">
+<form id="mycar-service-form">
+<h2 id="mycar-service-title">Service Reminder Settings</h2><p id="mycar-service-vehicle"></p>
+<label><input type="checkbox" id="sr-enabled"> Enable service reminder</label>
+<label>Last service odometer (km)<input type="number" id="sr-odo" min="0" step="0.1"></label>
+<label>Last service date<input type="date" id="sr-date"></label>
+<label>Interval (km; 0 = disabled)<input type="number" id="sr-km" min="0" max="1000000" step="1"></label>
+<label>Interval (months; 0 = disabled)<input type="number" id="sr-months" min="0" max="120" step="1"></label>
+<label>Advance warning (km)<input type="number" id="sr-warning-km" min="0" max="1000000" step="1"></label>
+<label>Advance warning (days)<input type="number" id="sr-warning-days" min="0" max="3650" step="1"></label>
+<p>Set the interval specified for your vehicle. The first due condition triggers the alert.</p><p id="sr-error" role="alert" style="color:#b91c1c"></p>
+<div class="flex gap-2"><button type="submit" id="mycar-service-save">Save settings</button><button type="button" id="mycar-service-cancel">Cancel</button></div>
+</form></dialog>
     <!-- JavaScript Application Logic -->
     <script src="./auth-config.js?v=3.5.0-rc.2-production.1" defer></script>
     <script src="./auth.js?v=3.5.0-rc.2-production.1" defer></script>
@@ -876,7 +900,7 @@
     <script src="./restore-dry-run.js?v=3.5.0-rc.2-production.1" defer></script>
     <script src="./backup-preview.js?v=3.5.0-rc.2-production.1" defer></script>
     <script src="./rpc-restore.js?v=3.5.0-rc.2-production.1" defer></script>
-    <script src="./app.js?v=3.5.1-whats-new.1" defer></script>
+    <script src="./app.js?v=3.5.2-service-reminder.1" defer></script>
     <script src="./receipt-guard.js?v=3.5.0-ocr-v9-candidate.1" defer></script>
     <script src="./receipt-integrated-ui.js?v=3.5.0-ocr-v9-candidate.1" defer></script>
     <script src="./vehicle-photos.js?v=3.5.0-rc.2-production.1" defer></script>
