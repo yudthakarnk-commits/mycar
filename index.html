@@ -159,6 +159,11 @@
 .receipt-notice-warning{background:#fef3c7;color:#92400e}
 .receipt-notice-info{background:#e0f2fe;color:#075985}
 </style>
+<style id="mycar-news-style">
+#mycar-news-button{position:relative}#mycar-news-dot{position:absolute;right:2px;top:2px;width:8px;height:8px;background:#ef4444;border:1px solid #0f172a;border-radius:50%}#mycar-news-dot[hidden]{display:none!important}
+.mycar-v341-logo{cursor:pointer;padding:0}#mycar-news-button:focus-visible,.mycar-v341-logo:focus-visible{outline:2px solid #6ee7b7;outline-offset:2px}
+#mycar-news-dialog{box-sizing:border-box;width:min(92vw,420px);max-height:80vh;max-height:80dvh;overflow:auto;border:1px solid #cbd5e1;border-radius:20px;padding:20px;background:white;color:#0f172a;margin:auto;position:fixed;inset:0;box-shadow:0 20px 60px #0005}#mycar-news-dialog:not([open]){display:none}#mycar-news-dialog::backdrop{background:#0f172a99}#mycar-news-dialog h2{font-size:20px;font-weight:800}#mycar-news-dialog h3{font-size:15px;font-weight:700;margin:6px 0}#mycar-news-dialog article{border-bottom:1px solid #e2e8f0;padding:14px 0}#mycar-news-dialog p{font-size:13px;line-height:1.5;color:#475569}#mycar-news-dialog time{font-size:11px;color:#64748b}#mycar-news-close{width:100%;margin-top:16px;background:#047857;color:white;border-radius:12px;padding:10px;font-weight:700}
+</style>
 </head>
 <body data-environment="release-candidate" class="bg-slate-950 flex justify-center items-center min-h-screen p-0 sm:p-4">
 
@@ -204,9 +209,9 @@
         <!-- MYCAR v3.4.1: Compact responsive header -->
         <header class="mycar-v341-header bg-slate-900 text-white shadow-md shrink-0">
             <div class="mycar-v341-identity">
-                <div class="mycar-v341-logo" aria-label="MYCAR">
+                <button type="button" class="mycar-v341-logo" onclick="openLogoModal()" aria-label="App Logo &amp; Brand" title="App Logo &amp; Brand">
                     <span>MY</span><small>CAR</small>
-                </div>
+                </button>
                 <div class="mycar-v341-vehicle">
                     <select id="header-vehicle-select" onchange="switchActiveVehicle(this.value)" aria-label="Select vehicle">
                         <!-- Populated dynamically -->
@@ -216,8 +221,8 @@
             </div>
             <div class="mycar-v341-actions">
                 <button type="button" id="mycar-sync-status" data-sync-state="working" onclick="MYCARCloud.syncNow()" title="Checking sync... Tap to sync" aria-label="Checking cloud sync" class="mycar-sync-dot-button" aria-live="off"><span class="mycar-sync-dot" aria-hidden="true"></span></button>
-                <button onclick="openLogoModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-emerald-400 transition" title="App Logo & Brand">
-                    <svg aria-hidden="true" focusable="false" class="app-icon text-xs" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M500.3 7.3C507.7 13.3 512 22.4 512 32l0 144c0 26.5-28.7 48-64 48s-64-21.5-64-48s28.7-48 64-48l0-57L352 90.2 352 208c0 26.5-28.7 48-64 48s-64-21.5-64-48s28.7-48 64-48l0-96c0-15.3 10.8-28.4 25.7-31.4l160-32c9.4-1.9 19.1 .6 26.6 6.6zM74.7 304l11.8-17.8c5.9-8.9 15.9-14.2 26.6-14.2l61.7 0c10.7 0 20.7 5.3 26.6 14.2L213.3 304l26.7 0c26.5 0 48 21.5 48 48l0 112c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 352c0-26.5 21.5-48 48-48l26.7 0zM192 408a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zM478.7 278.3L440.3 368l55.7 0c6.7 0 12.6 4.1 15 10.4s.6 13.3-4.4 17.7l-128 112c-5.6 4.9-13.9 5.3-19.9 .9s-8.2-12.4-5.3-19.2L391.7 400 336 400c-6.7 0-12.6-4.1-15-10.4s-.6-13.3 4.4-17.7l128-112c5.6-4.9 13.9-5.3 19.9-.9s8.2 12.4 5.3 19.2zm-339-59.2c-6.5 6.5-17 6.5-23 0L19.9 119.2c-28-29-26.5-76.9 5-103.9c27-23.5 68.4-19 93.4 6.5l10 10.5 9.5-10.5c25-25.5 65.9-30 93.9-6.5c31 27 32.5 74.9 4.5 103.9l-96.4 99.9z"></path></svg>
+                <button type="button" id="mycar-news-button" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-emerald-400 transition" aria-label="What's New" title="What's New" aria-haspopup="dialog">
+                    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="mycar-news-dot" hidden aria-hidden="true"></span>
                 </button>
                 <button onclick="openVehicleModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-blue-400 transition" title="Manage Vehicles">
                     <svg aria-hidden="true" focusable="false" class="app-icon text-xs" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M165.4 96l181.2 0c13.6 0 25.7 8.6 30.2 21.4L402.9 192l-293.8 0 26.1-74.6c4.5-12.8 16.6-21.4 30.2-21.4zm-90.6 .3L39.6 196.8C16.4 206.4 0 229.3 0 256l0 80c0 23.7 12.9 44.4 32 55.4L32 448c0 17.7 14.3 32 32 32l32 0c17.7 0 32-14.3 32-32l0-48 256 0 0 48c0 17.7 14.3 32 32 32l32 0c17.7 0 32-14.3 32-32l0-56.6c19.1-11.1 32-31.7 32-55.4l0-80c0-26.7-16.4-49.6-39.6-59.2L437.2 96.3C423.7 57.8 387.4 32 346.6 32L165.4 32c-40.8 0-77.1 25.8-90.6 64.3zM208 272l96 0c8.8 0 16 7.2 16 16l0 32c0 8.8-7.2 16-16 16l-96 0c-8.8 0-16-7.2-16-16l0-32c0-8.8 7.2-16 16-16zM48 280c0-13.3 10.7-24 24-24l32 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-32 0c-13.3 0-24-10.7-24-24zm360-24l32 0c13.3 0 24 10.7 24 24s-10.7 24-24 24l-32 0c-13.3 0-24-10.7-24-24s10.7-24 24-24z"></path></svg>
@@ -770,7 +775,7 @@
                         <p class="text-[10px] leading-5 text-slate-500 mt-1">Reference rates provided by <a class="underline" target="_blank" rel="noopener noreferrer" href="https://www.exchangerate-api.com">ExchangeRate-API</a>. Amounts entered and exported remain MYR; only on-screen values are converted.</p>
                     </div>
                     <div class="pt-2 space-y-2">
-                        <div class="text-center text-[11px] text-slate-500">MYCAR v3.5.0-ocr-v9-candidate.1</div>
+                        <div class="text-center text-[11px] text-slate-500">MYCAR v3.5.1-whats-new.1</div>
                         <button type="button" onclick="checkMYCARUpdates()" class="w-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold py-2.5 rounded-xl text-xs transition">Check for app updates</button>
                         <button id="install-app-btn" onclick="installMYCAR()" class="hidden w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Install MYCAR App</button>
                         <p id="install-hint" class="text-[11px] text-slate-500">On Android: browser menu → Install app. On iPhone: Share → Add to Home Screen.</p>
@@ -857,6 +862,12 @@
       </div>
     </section>
 
+<dialog id="mycar-news-dialog" aria-labelledby="mycar-news-title">
+      <h2 id="mycar-news-title">What's New</h2>
+      <p>New features and improvements in MYCAR.</p>
+      <div id="mycar-news-list"></div>
+      <button type="button" id="mycar-news-close">Close</button>
+    </dialog>
     <!-- JavaScript Application Logic -->
     <script src="./auth-config.js?v=3.5.0-rc.2-production.1" defer></script>
     <script src="./auth.js?v=3.5.0-rc.2-production.1" defer></script>
@@ -865,7 +876,7 @@
     <script src="./restore-dry-run.js?v=3.5.0-rc.2-production.1" defer></script>
     <script src="./backup-preview.js?v=3.5.0-rc.2-production.1" defer></script>
     <script src="./rpc-restore.js?v=3.5.0-rc.2-production.1" defer></script>
-    <script src="./app.js?v=3.5.0-ocr-v9-candidate.1" defer></script>
+    <script src="./app.js?v=3.5.1-whats-new.1" defer></script>
     <script src="./receipt-guard.js?v=3.5.0-ocr-v9-candidate.1" defer></script>
     <script src="./receipt-integrated-ui.js?v=3.5.0-ocr-v9-candidate.1" defer></script>
     <script src="./vehicle-photos.js?v=3.5.0-rc.2-production.1" defer></script>

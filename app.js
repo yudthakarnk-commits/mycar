@@ -1198,6 +1198,7 @@
             if (legacyBtn) legacyBtn.classList.toggle('hidden', !localStorage.getItem('mycar_app_data_v2'));
             document.getElementById('mycar-app-shell').hidden = false;
             document.getElementById('auth-screen').hidden = true;
+            window.MYCARNews?.start(user);
             MYCARCloud.start(user,{
                 getData:()=>JSON.parse(JSON.stringify(dbData)),
                 isFreshDefault:(local)=>localStorage.getItem(STORAGE_KEY)===null &&
@@ -1224,6 +1225,7 @@
         }
 
         function lockMYCARAfterLogout() {
+            window.MYCARNews?.reset();
             closeModal(); // cancel OCR, revoke the preview URL and hide the form
             document.getElementById('entry-form').reset();
             MYCARCloud.stop();
@@ -1271,3 +1273,50 @@
             });
         });
     
+/* MYCAR What's New V1: release-bundled announcements, device/account-local read state. */
+(function(){
+  'use strict';
+  const releases=Object.freeze([
+    {id:'whats-new-v1',date:null,title:"What's New",description:'Feature updates now appear in the notification bell. Tap the MYCAR logo to open App Logo & Brand.'},
+    {id:'ocr-v9',date:'2026-11-29',title:'Fuel Receipt Scanner V9',description:'Scan fuel receipts, review extracted fields and save manually. Warm offline scanning is available after preparing the OCR package.'}
+  ]);
+  let seen=new Set(), key=null;
+  const el=id=>document.getElementById(id);
+  function paint(){
+    const count=key?releases.filter(r=>!seen.has(r.id)).length:0;
+    el('mycar-news-dot').hidden=!count;
+    el('mycar-news-button').setAttribute('aria-label',count?"What's New: "+count+" unread updates":"What's New");
+  }
+  function reset(){
+    const dialog=el('mycar-news-dialog');
+    if(dialog?.open)dialog.close();
+    seen=new Set();key=null;
+    if(el('mycar-news-dot'))paint();
+  }
+  function start(user){
+    reset();
+    if(!user?.id)return;
+    key='mycar-production-news-v1:'+AuthManager.projectId+':'+user.id;
+    try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))seen=new Set(saved.filter(v=>typeof v==='string'));}catch(_){}
+    paint();
+  }
+  function open(){
+    if(!key||!AuthManager.currentUser||key!=='mycar-production-news-v1:'+AuthManager.projectId+':'+AuthManager.currentUser.id)return;
+    const dialog=el('mycar-news-dialog'),list=el('mycar-news-list');
+    if(dialog.open)return;
+    list.replaceChildren();
+    for(const r of releases){
+      const article=document.createElement('article'),time=document.createElement('time'),title=document.createElement('h3'),desc=document.createElement('p');
+      if(r.date)time.dateTime=r.date;time.textContent=(r.date||'This release')+(seen.has(r.id)?'':' · NEW');
+      title.textContent=r.title;desc.textContent=r.description;article.append(time,title,desc);list.append(article);
+    }
+    dialog.showModal();
+    for(const r of releases)seen.add(r.id);
+    try{localStorage.setItem(key,JSON.stringify([...seen]));}catch(_){}
+    paint();
+  }
+  window.MYCARNews={start,reset};
+  el('mycar-news-button').addEventListener('click',open);
+  el('mycar-news-close').addEventListener('click',()=>el('mycar-news-dialog').close());
+  el('mycar-news-dialog').addEventListener('close',()=>{if(!el('mycar-app-shell').hidden)el('mycar-news-button').focus();});
+})();
