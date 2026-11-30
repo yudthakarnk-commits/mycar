@@ -231,8 +231,8 @@
             navigator.serviceWorker.addEventListener('controllerchange',()=>{
                 if(changedController)return;
                 changedController=true;
-                const versionKey='mycar-sw-loaded-3.5.0-rc.2-production.1';
-                const editorOpen=['app-modal','vehicle-modal','tng-import-modal'].some(id=>{
+                const versionKey='mycar-sw-loaded-3.5.3-settings-ui.1';
+                const editorOpen=['app-modal','vehicle-modal','tng-import-modal','settings-modal'].some(id=>{
                     const element=document.getElementById(id);
                     return !!element && !element.classList.contains('hidden') && !element.hidden;
                 });
@@ -257,15 +257,23 @@
 
 
         async function checkMYCARUpdates() {
-            if (!navigator.onLine) { showToast('Connect to internet to check for updates'); return; }
-            try {
+            const status=document.getElementById('sv2-update-status');
+            const button=document.getElementById('sv2-update-check');
+            const report=msg=>{if(status)status.textContent=msg;else showToast(msg);};
+            if(!navigator.onLine){report('Connect to internet to check for updates.');return;}
+            if(button?.disabled)return;
+            if(button)button.disabled=true;
+            report('Checking for updates…');
+            try{
                 const registration=await navigator.serviceWorker?.getRegistration();
-                if (registration) await registration.update();
-            } catch(error) {console.warn('Update check failed',error);}
-            // Changing the query string bypasses the old cache-first v3 worker.
-            const url=new URL(window.location.href);
-            url.searchParams.set('v','3.5.0-rc.1');
-            window.location.assign(url.href);
+                if(!registration){report('Update service unavailable. Reopen MYCAR to try again.');return;}
+                const before=navigator.serviceWorker.controller;
+                await registration.update();
+                if(registration.installing||registration.waiting||navigator.serviceWorker.controller!==before)
+                    report('Update detected. Finish your work, sync, then close and reopen MYCAR to apply it.');
+                else report('Update check complete. No new service worker detected.');
+            }catch(error){console.warn('Update check failed',error);report('Unable to check for updates. Try again later.');}
+            finally{if(button)button.disabled=false;}
         }
 
         function showToast(msg) {
@@ -893,11 +901,13 @@
             MYCARCurrency.init();
             const modal = document.getElementById('settings-modal');
             if (modal) modal.classList.remove('hidden');
+            window.MYCARSettingsV2?.open();
         }
 
         function closeSettingsModal() {
             const modal = document.getElementById('settings-modal');
             if (modal) modal.classList.add('hidden');
+            window.MYCARSettingsV2?.close();
         }
 
         window.MYCARReceiptContext=()=>{
@@ -1283,6 +1293,7 @@
 (function(){
   'use strict';
   const releases=Object.freeze([
+    {id:'settings-ui-v2.1',date:null,title:'Settings redesigned',description:'Find settings in clear categories and add a profile photo on this device.'},
     {id:'service-reminder-v1',date:null,title:'Smart Service Reminder',description:'Configure service intervals for each vehicle. The Service tab shows an amber or red badge when maintenance approaches or is due.'},
     {id:'whats-new-v1',date:null,title:"What's New",description:'Feature updates now appear in the notification bell. Tap the MYCAR logo to open App Logo & Brand.'},
     {id:'ocr-v9',date:'2026-11-29',title:'Fuel Receipt Scanner V9',description:'Scan fuel receipts, review extracted fields and save manually. Warm offline scanning is available after preparing the OCR package.'}
@@ -1353,4 +1364,22 @@ function resetControl(){const box=el('mycar-service-reset'),label=el('mycar-serv
 function beforeMaintenance(v,entry){const box=el('mycar-service-reset');if(!box?.checked||box.disabled||entry.type!=='Scheduled Maintenance')return true;const r=v.serviceReminder,today=localToday();if(!account()||!valid(r,today)||el('form-id').value||!validDate(entry.date)||entry.date>today||!nonneg(entry.odometer)||entry.odometer<=0||(validDate(r.lastServiceDate)&&entry.date<r.lastServiceDate)||(nonneg(r.lastServiceOdometer)&&entry.odometer<r.lastServiceOdometer)){alert('Cannot reset the schedule from an older, future or invalid service record. Check the date and odometer.');return false;}v.serviceReminder={...r,lastServiceDate:entry.date,lastServiceOdometer:entry.odometer};return true;}
 window.MYCARService={evaluate,valid,addMonths,currentOdo,render,clear,resetControl,beforeMaintenance};
 el('mycar-service-config').addEventListener('click',open);el('mycar-service-form').addEventListener('submit',save);el('mycar-service-cancel').addEventListener('click',()=>el('mycar-service-dialog').close());el('mycar-service-dialog').addEventListener('close',()=>{context=null;});el('maint-type').addEventListener('change',resetControl);el('mycar-service-mark').addEventListener('click',()=>{if(!account()||!valid(getActiveVehicle().serviceReminder,localToday()))return;openModal('maintenance');el('maint-type').value='Scheduled Maintenance';resetControl();el('mycar-service-reset').checked=true;el('maint-odometer').value=currentOdo(getActiveVehicle(),dbData,localToday())||'';});window.addEventListener('focus',()=>{if(account())render();});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&account())render();});
+})();
+
+/* MYCAR Settings UI V2 */
+(function(){
+'use strict';
+const el=id=>document.getElementById(id);
+const titles={home:'Settings',account:'Account',display:'Display & Preferences',sync:'Cloud & Sync',export:'Export & Backup',restore:'Restore Data',app:'About MYCAR',advanced:'Advanced Settings'};
+let generation=0,observer=null;
+function account(){return STORAGE_KEY&&AuthManager.currentUser&&STORAGE_KEY===('mycar_auth_v1:'+AuthManager.projectId+':'+AuthManager.currentUser.id)?STORAGE_KEY:null;}
+function key(){const a=account();return a?'mycar_avatar_v1:'+a:null;}
+function avatar(){const k=key();let img='';try{if(k)img=localStorage.getItem(k)||'';}catch(_){}if(!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img)||img.length>180000)img='';const user=k?AuthManager.currentUser:null;const name=user?(user.email||'Account'):'Account';for(const id of ['sv2-home-avatar','sv2-account-avatar']){const n=el(id);if(!n)continue;const t=n.querySelector('span'),p=n.querySelector('img');t.textContent=name.trim().slice(0,1).toUpperCase()||'A';t.hidden=!!img;p.hidden=!img;if(img)p.src=img;else p.removeAttribute('src');}el('sv2-account-label').textContent=name;el('sv2-avatar-remove').disabled=!img;}
+function sync(){const d=el('mycar-sync-detail');el('sv2-home-sync').textContent=d?.textContent||'Not yet synced';}
+function go(id){const recovery=id==='recovery';if(recovery)id='restore';if(!Object.hasOwn(titles,id))return;const modal=el('settings-modal');modal.querySelectorAll('[data-settings-page]').forEach(n=>n.hidden=n.dataset.settingsPage!==id);el('sv2-title').textContent=titles[id];el('sv2-back').hidden=id==='home';modal.querySelector('.sv2-shell').scrollTop=0;if(recovery){el('sv2-recovery-tools').open=true;el('sv2-recovery-tools').scrollIntoView({block:'nearest'});}sync();avatar();}
+function open(){generation++;go('home');if(!observer&&typeof MutationObserver==='function'){observer=new MutationObserver(sync);observer.observe(el('mycar-sync-detail'),{childList:true,characterData:true,subtree:true});}el('sv2-avatar-status').textContent='';}
+function close(){generation++;observer?.disconnect();observer=null;el('sv2-avatar-file').value='';el('sv2-avatar-status').textContent='';for(const id of ['sv2-home-avatar','sv2-account-avatar']){const n=el(id);n.querySelector('img').removeAttribute('src');n.querySelector('img').hidden=true;n.querySelector('span').hidden=false;n.querySelector('span').textContent='A';}el('sv2-account-label').textContent='';const modal=el('settings-modal');modal.querySelectorAll('[data-settings-page]').forEach(n=>n.hidden=n.dataset.settingsPage!=='home');el('sv2-title').textContent=titles.home;el('sv2-back').hidden=true;el('sv2-home-sync').textContent='Not yet synced';}
+async function choose(file){const k=key(),g=++generation;if(!k||!file)return;const status=el('sv2-avatar-status');if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024){status.textContent='Choose a JPEG, PNG or WebP image up to 8 MB.';return;}let url;try{url=URL.createObjectURL(file);const im=new Image();im.src=url;await im.decode();if(!im.naturalWidth||!im.naturalHeight||im.naturalWidth*im.naturalHeight>40000000)throw Error('Image too large');const canvas=document.createElement('canvas');canvas.width=canvas.height=192;const ctx=canvas.getContext('2d');const size=Math.min(im.naturalWidth,im.naturalHeight);ctx.fillStyle='#fff';ctx.fillRect(0,0,192,192);ctx.drawImage(im,(im.naturalWidth-size)/2,(im.naturalHeight-size)/2,size,size,0,0,192,192);const data=canvas.toDataURL('image/jpeg',.82);if(!/^data:image\/jpeg;base64,/.test(data)||data.length>180000)throw Error('Invalid image');if(g!==generation||key()!==k)return;localStorage.setItem(k,data);avatar();status.textContent='Photo saved on this device.';}catch(_){if(g===generation&&key()===k)status.textContent='Unable to save photo. Try a smaller image.';}finally{if(url)URL.revokeObjectURL(url);}}
+function init(){const modal=el('settings-modal');if(!modal)return;modal.addEventListener('click',e=>{const b=e.target.closest('[data-settings-go]');if(b&&modal.contains(b))go(b.dataset.settingsGo);});el('sv2-avatar-choose').addEventListener('click',()=>el('sv2-avatar-file').click());el('sv2-avatar-file').addEventListener('change',e=>{const f=e.target.files?.[0];e.target.value='';choose(f);});el('sv2-avatar-remove').addEventListener('click',()=>{generation++;try{const k=key();if(k)localStorage.removeItem(k);avatar();el('sv2-avatar-status').textContent='Photo removed.';}catch(_){el('sv2-avatar-status').textContent='Unable to remove photo.';}});}
+window.MYCARSettingsV2={open,close,go};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

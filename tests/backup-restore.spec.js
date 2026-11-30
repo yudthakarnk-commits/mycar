@@ -69,6 +69,8 @@ test('full JSON backup shows read-only preview without changing records', async 
   const original = await page.evaluate(() => structuredClone(dbData));
 
   await page.evaluate(() => openSettingsModal());
+  await page.locator('[data-settings-go="restore"]').click();
+  await expect(page.locator('[data-settings-page="restore"]')).toBeVisible();
 
   await page.locator('#settings-modal input[type="file"][accept=".json"]')
     .setInputFiles({
@@ -101,6 +103,8 @@ test('preview of changed backup leaves existing records untouched', async ({page
   const original = await page.evaluate(() => structuredClone(dbData));
 
   await page.evaluate(() => openSettingsModal());
+  await page.locator('[data-settings-go="restore"]').click();
+  await expect(page.locator('[data-settings-page="restore"]')).toBeVisible();
 
   await page.locator('#settings-modal input[type="file"][accept=".json"]')
     .setInputFiles({
@@ -135,6 +139,8 @@ test('invalid backup preview rejects malformed files without changing records', 
   const original = await page.evaluate(() => structuredClone(dbData));
 
   await page.evaluate(() => openSettingsModal());
+  await page.locator('[data-settings-go="restore"]').click();
+  await expect(page.locator('[data-settings-page="restore"]')).toBeVisible();
 
   await page.locator('#settings-modal input[type="file"][accept=".json"]')
     .setInputFiles({
@@ -170,6 +176,8 @@ test('month-range report excludes out-of-range records and cannot be restored as
 test('displaying THB/USD does not change exported MYR values', async ({page})=>{
   await openIsolatedApp(page);
   await page.evaluate(()=>openSettingsModal());
+  await page.locator('[data-settings-go="display"]').click();
+  await expect(page.locator('[data-settings-page="display"]')).toBeVisible();
   await page.locator('#mycar-currency-select').selectOption('THB');
   await expect(page.locator('#sum-total-cost')).toHaveText('฿1,336.00');
   const {data}=await exportJson(page);

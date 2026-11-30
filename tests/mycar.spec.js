@@ -114,6 +114,8 @@ test('summary totals include Other Expenses without changing the MYR source', as
 test('currency switch changes displayed values but preserves MYR source', async ({ page }) => {
   await loadDummyApp(page);
   await page.evaluate(() => openSettingsModal());
+  await page.locator('[data-settings-go="display"]').click();
+  await expect(page.locator('[data-settings-page="display"]')).toBeVisible();
   await page.locator('#mycar-currency-select').selectOption('THB');
   await expect(page.locator('#sum-total-cost')).toHaveText('฿1,336.00');
   await page.locator('#mycar-currency-select').selectOption('USD');
@@ -153,4 +155,15 @@ test('Settings modal stays within viewport and can scroll to backup controls', a
   expect(result.bottom).toBeLessThanOrEqual(result.viewportHeight + 1);
   expect(result.scrollable).toBe(true);
   await expect(page.getByText('Verify Backup & Dry Run (JSON)')).toHaveCount(1);
+  await page.locator('[data-settings-go="restore"]').click();
+  await expect(page.getByText('Verify Backup & Dry Run (JSON)')).toBeVisible();
+  await expect(page.locator('#mycar-restore-choose')).toBeVisible();
+  const chooserPromise = page.waitForEvent('filechooser');
+  await page.locator('#mycar-restore-choose').click();
+  const chooser = await chooserPromise;
+  expect(await chooser.element().getAttribute('id')).toBe('mycar-restore-file');
+  await chooser.setFiles([]);
+  await page.locator('#sv2-back').click();
+  await expect(page.locator('[data-settings-page="home"]')).toBeVisible();
+  await expect(page.locator('[data-settings-page="restore"]')).toBeHidden();
 });
