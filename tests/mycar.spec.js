@@ -167,3 +167,46 @@ test('Settings modal stays within viewport and can scroll to backup controls', a
   await expect(page.locator('[data-settings-page="home"]')).toBeVisible();
   await expect(page.locator('[data-settings-page="restore"]')).toBeHidden();
 });
+
+test('service and tire forecast render independently, with summary-only alerts', async ({ page }) => {
+  const cloudRequests = await loadDummyApp(page);
+  await page.evaluate(() => {
+    // Test-only authenticated context. Cloud and real auth remain intercepted.
+    Object.defineProperty(AuthManager, 'currentUser', { configurable: true, get: () => ({ id: 'qa-service' }) });
+    STORAGE_KEY = 'mycar_auth_v1:qa-local-only:qa-service';
+    const v = dbData.vehicles[0];
+    const yesterday = new Date(localToday() + 'T00:00:00Z');
+    yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+    const past = yesterday.toISOString().slice(0, 10);
+    v.currentOdometer = 30100;
+    v.lastTireChangeOdometer = 10000;
+    v.tireMileageLimit = 22000;
+    v.serviceReminder = { enabled: true, lastServiceOdometer: 30100, lastServiceDate: past, intervalKm: 15000, intervalMonths: 0, warningKm: 1000, warningDays: 30 };
+    switchTab('dashboard');
+  });
+  await expect(page.locator('#mycar-service-banner')).toBeHidden();
+  await expect(page.locator('#mycar-tire-banner')).toBeVisible();
+  await expect(page.locator('#mycar-tire-banner-message')).toHaveText('1,900 km remaining');
+  await expect(page.locator('#mycar-service-badge')).toHaveAttribute('data-level', 'soon');
+  await page.locator('#mycar-tire-banner').click();
+  await expect(page.locator('#mycar-tire-card')).toBeVisible();
+  await expect(page.locator('#mycar-tire-banner')).toBeHidden();
+  await expect(page.locator('#svc2-tire-value-a')).toHaveText('1,900 km');
+  await expect(page.locator('#svc2-tire-value-b')).toHaveText('91.4%');
+  await expect(page.locator('#svc2-service-value-a')).toHaveText('15,000 km');
+  await expect(page.locator('#svc2-service-value-b')).toHaveText('—');
+  await expect(page.locator('#svc2-service-value-a')).toHaveAttribute('data-metric-level', 'normal');
+  await expect(page.locator('#svc21-service-percent')).toHaveText('0%');
+  await page.evaluate(() => {
+    dbData.vehicles[0].tireMileageLimit = 20000;
+    window.MYCARService.render();
+  });
+  await expect(page.locator('#svc2-tire-status')).toHaveText('Overdue');
+  await expect(page.locator('#svc2-tire-value-a')).toHaveText('100 km');
+  await expect(page.locator('#mycar-service-badge')).toHaveAttribute('data-level', 'due');
+  await page.locator('#svc2-tire-replace').click();
+  await expect(page.locator('#maint-type')).toHaveValue('Tire Replacement');
+  await expect(page.locator('#maint-odometer')).toHaveValue('30100');
+  await expect(page.locator('#mycar-service-reset')).not.toBeChecked();
+  expect(cloudRequests()).toBe(0);
+});
