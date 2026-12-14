@@ -17,10 +17,9 @@
     "tests/staging-sync.test.mjs"
   ],
   "candidate": {
-    "version": "1.0.1",
+    "version": "1.0.1-quick-entry.1",
     "sourceCommit": "84bfe7296e968b14c04097eae896dc37af30d078",
-    "archive": "MYCAR_Pages_Runtime_V1.0.1_candidate_PRIVATE.zip",
-    "fileCount": 47,
+    "fileCount": 49,
     "files": {
       "app.js": "b585382f68c57c346a798e1eb6056f9f806de9b89bf3a6847cfda6e2e3866e5b",
       "assets/app.css": "08068ca0d96af6eb292a2ae42c8cef6e53115b5a07732199fe967626e1fc4a6e",
@@ -43,7 +42,7 @@
       "icons/apple-touch-icon.png": "546040ffb7b4f02eb709318143bf72c5700d8d579c5e7ad4207789795e78458f",
       "icons/icon-192.png": "3cb17b101904a1d72c3ac8b78e808ddc55ab24ac2e18e2c0d7e15f4385529063",
       "icons/icon-512.png": "1b5a601465b3a1a83b380d6e3fc976f73baeb1b550d065e0cbccc2ea2f578774",
-      "index.html": "0b180213f99c7385c55030a628b05620457fe63a164eef6c636512f1bf74e1ee",
+      "index.html": "b21f96ae4cfa4cbc2efc85b748d0d0b99c180299e6bdfec5ac3977c43ba226c2",
       "licenses/Eigen-COPYING.README.txt": "db640ff2bd90c6abd6a4d3fbb351e0ee4d555417cf840492054d1cbb2ea85644",
       "licenses/MPL-2.0.txt": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
       "licenses/MYCAR-Eigen-Source.zip": "9135483318ae48a281efa888868394f0a62b9e23a9416c162f6a27ee4a021ed0",
@@ -64,13 +63,14 @@
       "receipt-integrated-ui.js": "77d2c1c336ca6a3d9a8235d8527904f1d7192cc475e7e2fc558d8993602838a4",
       "restore-dry-run.js": "1bc0b8eb125329183c8fb3ba0431a1cc854230276a4e74df6efc301bfb0ce7cb",
       "rpc-restore.js": "f7b03ddd47d6c39d7e12fe5c060e38819acc334b25fc9659adb9c46f95feccf9",
-      "service-worker.js": "6860f831c76fa050d159f9a301f538156c529268a813dacffd1af53ab1516c81",
+      "service-worker.js": "e6b53b1e2ed0e54474d9a75c4ef65ed0e83e32134bb38a47a4aaf8d0b4ef3ed9",
       "sync-health.js": "cc3a6143f118855b6ca247eb8e615e9ac30a1778fccfda68cfd5656bd087eed5",
       "third-party-licenses.html": "d507a77b50d5e059ddd15e63cba004bbe9055f6993d2a52d9647a092a839283b",
       "tng-import.js": "54faddbf9f03cbd753797b64cafeaea88f33460184f64d7206c72957d3ad43cd",
-      "vehicle-photos.js": "d5b6f7b9649e43136d213bb9da256106ef561c333f5ec4ce1965b26a9fa21c03"
-    },
-    "archiveSHA256": "3f8a5d3f19c976f0c09a6b43d2a8bfe1c6903b38c2634f139bbb2f52086388ef"
+      "vehicle-photos.js": "d5b6f7b9649e43136d213bb9da256106ef561c333f5ec4ce1965b26a9fa21c03",
+      "quick-entry.js": "be49f799f07b053889fcb126ec1883d899ac5dea82aad02dd3b53c6e5a9633d6",
+      "assets/quick-entry.css": "64c0ba3bf1cbbc79148d2b43949619c88312b5baad78090975e839e8c2aef467"
+    }
   },
   "rollback": {
     "version": "1.0",

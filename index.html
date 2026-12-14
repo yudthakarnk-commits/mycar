@@ -99,6 +99,7 @@
       .mycar-v33-month:focus-visible .mycar-v33-hit{stroke:#064e3b;stroke-width:2}
       @media(max-width:390px){#fields-tax .grid{grid-template-columns:1fr}}
     </style>
+    <link rel="stylesheet" href="./assets/quick-entry.css?v=1">
     <link rel="stylesheet" href="./assets/mobile-viewport-fix.css?v=3.5.0-rc.2-production.1-premium.1.0.1">
 
     <style id="mycar-v341-header-style">
@@ -453,6 +454,12 @@
         </main>
 
         <!-- Bottom App Navigation Bar -->
+        <div class="quick-entry-rail">
+            <button type="button" id="quick-entry-open" class="quick-entry-launch" aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Quick Entry
+            </button>
+        </div>
         <nav class="bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around z-20 shrink-0 shadow-lg">
             <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center space-y-1 text-emerald-600 transition flex-1 py-1">
                 <svg aria-hidden="true" focusable="false" class="app-icon text-base" viewBox="0 0 576 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M304 240l0-223.4c0-9 7-16.6 16-16.6C443.7 0 544 100.3 544 224c0 9-7.6 16-16.6 16L304 240zM32 272C32 150.7 122.1 50.3 239 34.3c9.2-1.3 17 6.1 17 15.4L256 288 412.5 444.5c6.7 6.7 6.2 17.7-1.5 23.1C371.8 495.6 323.8 512 272 512C139.5 512 32 404.6 32 272zm526.4 16c9.3 0 16.6 7.8 15.4 17c-7.7 55.9-34.6 105.6-73.9 142.3c-6 5.6-15.4 5.2-21.2-.7L320 288l238.4 0z"></path></svg>
@@ -491,6 +498,11 @@
                         <input type="hidden" id="form-type" value="">
                         <input type="hidden" id="form-id" value="">
 
+                        <div id="quick-entry-review" class="quick-entry-review" hidden>
+                            <p id="quick-entry-review-label" role="status"></p>
+                            <div id="quick-entry-suggestions"></div>
+                            <button type="button" id="quick-entry-expand">Show full form</button>
+                        </div>
                         <!-- Common Date Field -->
                         <div class="space-y-1">
                             <label class="text-xs font-semibold text-slate-600" for="field-date">Date</label>
@@ -881,7 +893,25 @@
     <script src="./restore-dry-run.js?v=3.5.0-rc.2-production.1" defer></script>
     <script src="./backup-preview.js?v=3.5.0-rc.2-production.1" defer></script>
     <script src="./rpc-restore.js?v=3.5.0-rc.2-production.1" defer></script>
+        <dialog id="quick-entry-sheet" class="quick-entry-sheet" aria-labelledby="quick-entry-title">
+            <div class="quick-entry-heading">
+                <div><h2 id="quick-entry-title">Quick Entry</h2><p id="quick-entry-vehicle"></p></div>
+                <button type="button" data-quick-close autofocus>Close</button>
+            </div>
+            <div class="quick-entry-grid">
+                <button type="button" data-quick-action="fuel">Fuel</button>
+                <button type="button" data-quick-action="toll">Toll</button>
+                <button type="button" data-quick-action="parking">Parking</button>
+                <button type="button" data-quick-action="service">Service</button>
+                <button type="button" data-quick-action="expenses">Expenses</button>
+                <button type="button" data-quick-action="trip">Trip</button>
+            </div>
+            <button type="button" class="quick-entry-scan" data-quick-action="fuel" data-quick-scan>Scan Receipt</button>
+            <h3>Recent Entries</h3>
+            <div id="quick-entry-recent"></div>
+        </dialog>
     <script src="./app.js?v=3.5.4-service-ui.1" defer></script>
+    <script src="./quick-entry.js?v=1" defer></script>
     <script src="./receipt-guard.js?v=3.5.0-ocr-v9-candidate.1" defer></script>
     <script src="./receipt-integrated-ui.js?v=3.5.0-ocr-v9-candidate.1" defer></script>
     <script src="./vehicle-photos.js?v=3.5.0-rc.2-production.1" defer></script>
