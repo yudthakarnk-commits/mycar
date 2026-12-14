@@ -60,6 +60,15 @@ const MYCARVehiclePhotos = (() => {
     if (safePhoto(v?.photoUrl)) return {url:v.photoUrl,source:v.photoSource||'',credit:v.photoCredit||'Your chosen photo',license:v.photoLicense||'',label:'Saved photo',isCutout:v.photoUrl===COROLLA_CUTOUT_URL};
     return getFixedSource(v) || PHOTO_CACHE.get(normalize(v?.name).toLowerCase())?.[0] || null;
   }
+  function activeFleetPhotoUrl(vehicleId) {
+    const user = AuthManager.currentUser;
+    if (!user?.id || STORAGE_KEY !== `mycar_auth_v1:${AuthManager.projectId}:${user.id}` ||
+        dbData.activeVehicleId !== vehicleId) return null;
+    const vehicle = dbData.vehicles.find(v => v.id === vehicleId);
+    if (!vehicle) return null;
+    const url = vehicle.photoUrl || (getFixedSource(vehicle) ? COROLLA_CUTOUT_URL : null);
+    return safePhoto(url) && (url === COROLLA_CUTOUT_URL || url.startsWith('data:')) ? url : null;
+  }
   function showImage(photo, vehicle) {
     const img=e('mycar-car-photo-img'), placeholder=e('mycar-car-photo-placeholder'), credit=e('mycar-photo-attribution');
     if(!img||!placeholder||!credit) return;
@@ -226,5 +235,5 @@ const MYCARVehiclePhotos = (() => {
     document.addEventListener('keydown',evt=>{if(evt.key==='Escape'&&picker&&!picker.hidden)closePicker();});
   }
   document.addEventListener('DOMContentLoaded',init);
-  return {render,openPicker,repairImportedVQG8991};
+  return {render,openPicker,repairImportedVQG8991,activeFleetPhotoUrl};
 })();

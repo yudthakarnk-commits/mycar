@@ -4,7 +4,7 @@
     <link rel="stylesheet" href="./assets/sync-health.css?v=3.5.0-rc.2-production.1">
     <link rel="stylesheet" href="./assets/backup-preview.css?v=3.5.0-rc.2-production.1">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
     <title>MYCAR — Vehicle Tracker</title>
     <meta name="theme-color" content="#0f172a">
     <meta name="description" content="Track vehicle fuel, service, insurance, road tax, trips and expenses.">
@@ -212,7 +212,7 @@
           <button type="submit" class="auth-primary">Save configuration</button>
         </form>
         <button id="auth-back" type="button" class="auth-secondary" hidden>Back to sign in</button>
-        <p class="auth-footer">Online verification is required to sign in. Vehicle records are synced securely to your Supabase cloud account. Offline edits upload on reconnect.</p>
+        <p class="auth-footer">Online verification is required to sign in. Vehicle records are synced securely to your Supabase cloud account. Offline edits upload on reconnect.<br><a href="./third-party-licenses.html" class="auth-simple-link">Open Source Licenses</a></p>
       </div>
     </section>
 
@@ -257,13 +257,13 @@
             </div>
 
             <!-- Filter Bar (Month / Year) -->
-            <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
+            <div class="mc-period bg-white p-3 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
                 <div class="flex items-center space-x-2">
                     <svg aria-hidden="true" focusable="false" class="app-icon text-emerald-600 text-sm ml-1" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M128 0c17.7 0 32 14.3 32 32l0 32 128 0 0-32c0-17.7 14.3-32 32-32s32 14.3 32 32l0 32 48 0c26.5 0 48 21.5 48 48l0 48L0 160l0-48C0 85.5 21.5 64 48 64l48 0 0-32c0-17.7 14.3-32 32-32zM0 192l448 0 0 272c0 26.5-21.5 48-48 48L48 512c-26.5 0-48-21.5-48-48L0 192zm64 80l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm128 0l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zM64 400l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0zm112 16l0 32c0 8.8 7.2 16 16 16l32 0c8.8 0 16-7.2 16-16l0-32c0-8.8-7.2-16-16-16l-32 0c-8.8 0-16 7.2-16 16z"></path></svg>
                     <span class="text-xs font-bold text-slate-700">Filter Period</span>
                 </div>
                 <div class="flex space-x-2">
-                    <select id="filter-month" onchange="changeFilter()" class="bg-slate-100 text-slate-800 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    <select id="filter-month" aria-label="Filter month" onchange="changeFilter()" class="bg-slate-100 text-slate-800 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500">
                         <option value="all">All Months</option>
                         <option value="0">January</option>
                         <option value="1">February</option>
@@ -278,7 +278,7 @@
                         <option value="10">November</option>
                         <option value="11">December</option>
                     </select>
-                    <select id="filter-year" onchange="changeFilter()" class="bg-slate-100 text-slate-800 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    <select id="filter-year" aria-label="Filter year" onchange="changeFilter()" class="bg-slate-100 text-slate-800 text-xs font-semibold px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500">
                         <!-- Populated dynamically -->
                     </select>
                 </div>
@@ -288,8 +288,7 @@
             <div id="tab-dashboard" class="tab-view space-y-4">
                 
                 <!-- Summary Card Main -->
-                <div class="bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 text-white p-5 rounded-3xl shadow-lg relative overflow-hidden">
-                    <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-white/10 rounded-full pointer-events-none"></div>
+                <div class="mc-hero">
                     <p class="text-xs text-emerald-100 uppercase tracking-wider font-medium">Total Period Expenses (<span id="active-veh-label">Car</span>)</p>
                     <div class="mycar-hero-main">
                         <div class="mycar-hero-amount"><h2 class="text-3xl font-bold mt-1 tracking-tight" id="sum-total-cost">RM0.00</h2></div>
@@ -303,7 +302,7 @@
                     </div>
                     <div class="mycar-photo-attribution" id="mycar-photo-attribution" hidden></div>
                     
-                    <div class="mt-4 pt-4 border-t border-emerald-500/40 grid grid-cols-2 gap-3">
+                    <div class="mc-hero-stats border-t grid grid-cols-2 gap-3">
                         <div>
                             <p class="text-[11px] text-emerald-200">Latest recorded odometer</p>
                             <p class="text-lg font-bold" id="sum-total-distance">—</p>
@@ -317,7 +316,7 @@
                 </div>
 
                 <!-- Category Breakdown Grid -->
-                <div class="grid grid-cols-2 gap-3">
+                <div class="mc-kpis grid grid-cols-2 gap-3">
                     <div onclick="switchTab('fuel')" class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 cursor-pointer hover:border-emerald-500 transition group">
                         <div class="flex items-center justify-between mb-2">
                             <div class="w-8 h-8 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center font-bold">
@@ -374,7 +373,7 @@
                 </section>
 
                 <!-- Recent Activities Section -->
-                <div class="bg-white p-4 rounded-3xl shadow-sm border border-slate-200 space-y-3">
+                <div class="mc-activities bg-white p-4 rounded-3xl shadow-sm border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="font-bold text-slate-800 text-sm">Recent Activities</h3>
                         <button onclick="switchTab('fuel')" class="text-xs font-bold text-emerald-600 hover:underline">View All Logs</button>
@@ -386,67 +385,67 @@
             </div>
 
             <!-- TAB 2: Fuel Logs -->
-            <div id="tab-fuel" class="tab-view space-y-3 hidden">
-                <div class="flex items-center justify-between">
+            <div id="tab-fuel" class="mc-record-tab tab-view space-y-3 hidden">
+                <div class="mc-record-heading flex items-center justify-between">
                     <h3 class="font-bold text-slate-800 text-sm">Fuel Fill-up Records (MYR)</h3>
-                    <button onclick="openModal('fuel')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow hover:bg-emerald-700 transition flex items-center space-x-1.5">
+                    <button onclick="openModal('fuel')" class="mc-primary-action bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow hover:bg-emerald-700 transition flex items-center space-x-1.5">
                         <svg aria-hidden="true" focusable="false" class="app-icon text-[10px]" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 144L48 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l144 0 0 144c0 17.7 14.3 32 32 32s32-14.3 32-32l0-144 144 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-144 0 0-144z"></path></svg>
                         <span>Add Fuel</span>
                     </button>
                 </div>
-                <div id="fuel-list" class="space-y-2.5"></div>
+                <div id="fuel-list" class="mc-record-list space-y-2.5"></div>
             </div>
 
             <!-- TAB 3: Maintenance -->
-            <div id="tab-maintenance" class="tab-view space-y-3 hidden">
-                <div class="flex items-center justify-between">
+            <div id="tab-maintenance" class="mc-record-tab tab-view space-y-3 hidden">
+                <div class="mc-record-heading flex items-center justify-between">
                     <h3 class="font-bold text-slate-800 text-sm">Maintenance & Tire Services</h3>
-                    <button onclick="openModal('maintenance')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow hover:bg-emerald-700 transition flex items-center space-x-1.5">
+                    <button onclick="openModal('maintenance')" class="mc-primary-action bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow hover:bg-emerald-700 transition flex items-center space-x-1.5">
                         <svg aria-hidden="true" focusable="false" class="app-icon text-[10px]" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 144L48 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l144 0 0 144c0 17.7 14.3 32 32 32s32-14.3 32-32l0-144 144 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-144 0 0-144z"></path></svg>
                         <span>Add Service</span>
                     </button>
                 </div>
                 <section id="mycar-service-card" class="svc2-card" aria-label="Service reminder"><h3>Scheduled Maintenance</h3><div class="svc21-status-row"><p id="mycar-service-status" class="svc2-status" role="status">Not configured</p><span id="svc21-service-reason" class="svc21-reason" hidden></span></div><p id="mycar-service-detail">Configure a schedule for this vehicle.</p><div id="svc2-service-content" hidden><div class="svc2-metrics"><div><span id="svc2-service-label-a">Distance remaining</span><strong id="svc2-service-value-a">—</strong></div><div><span id="svc2-service-label-b">Days remaining</span><strong id="svc2-service-value-b">—</strong></div></div><div id="svc21-service-progress-label" class="svc21-progress-label"><span>Mileage interval used</span><strong id="svc21-service-percent">0%</strong></div><div id="svc2-service-progress" class="svc2-track" role="progressbar" aria-label="Mileage interval used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><dl class="svc2-details"><div><dt>Current odometer</dt><dd id="svc2-service-current">—</dd></div><div><dt>Last service</dt><dd id="svc2-service-last">—</dd></div><div><dt>Last date</dt><dd id="svc2-service-date">—</dd></div><div><dt>Next service</dt><dd id="svc2-service-next">—</dd></div><div><dt>Due date</dt><dd id="svc2-service-due">—</dd></div></dl></div><div class="svc2-actions"><button type="button" id="mycar-service-config">Configure</button><button type="button" id="mycar-service-mark">Mark Serviced</button></div></section>
 <section id="mycar-tire-card" class="svc2-card" aria-label="Tire replacement forecast"><h3>Tire Replacement Forecast</h3><p id="svc2-tire-status" class="svc2-status" role="status">Not configured</p><p id="svc2-tire-empty">Set the last replacement odometer and mileage limit in Configure.</p><div id="svc2-tire-content" hidden><div class="svc2-metrics"><div><span id="svc2-tire-label-a">Estimated distance remaining</span><strong id="svc2-tire-value-a">—</strong></div><div><span id="svc2-tire-label-b">Mileage life used</span><strong id="svc2-tire-value-b">—</strong></div></div><div id="svc21-tire-progress-label" class="svc21-progress-label"><span>Mileage interval used</span><strong id="svc21-tire-percent">0%</strong></div><div id="svc2-tire-progress" class="svc2-track" role="progressbar" aria-label="Mileage interval used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><dl class="svc2-details"><div><dt>Current odometer</dt><dd id="svc2-tire-current">—</dd></div><div><dt>Last tire replacement</dt><dd id="svc2-tire-last">—</dd></div><div><dt>Distance used</dt><dd id="svc2-tire-used">—</dd></div><div><dt>Tire lifespan limit</dt><dd id="svc2-tire-limit">—</dd></div><div><dt>Next replacement</dt><dd id="svc2-tire-next">—</dd></div><div><dt>Average daily mileage</dt><dd id="svc2-tire-rate">—</dd></div></dl><div class="svc2-forecast"><span>Estimated replacement date</span><strong id="svc2-tire-date">—</strong><small id="svc2-tire-days"></small></div></div><div class="svc2-actions"><button type="button" id="svc2-tire-config">Configure</button><button type="button" id="svc2-tire-replace">Replace Tires</button></div><p class="svc2-note">Mileage estimate only. Inspect actual tire condition regularly.</p></section>
-                <div id="maintenance-list" class="space-y-2.5"></div>
+                <div id="maintenance-list" class="mc-record-list space-y-2.5"></div>
             </div>
 
             <!-- TAB 4: Expenses: existing tax collection preserved for compatibility -->
-            <div id="tab-tax" class="tab-view space-y-3 hidden">
-                <div class="flex items-center justify-between">
+            <div id="tab-tax" class="mc-record-tab tab-view space-y-3 hidden">
+                <div class="mc-record-heading flex items-center justify-between">
                     <h3 class="font-bold text-slate-800 text-sm">Expenses</h3>
-                    <button onclick="openModal('tax')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow hover:bg-emerald-700 transition flex items-center space-x-1.5">
+                    <button onclick="openModal('tax')" class="mc-primary-action bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow hover:bg-emerald-700 transition flex items-center space-x-1.5">
                         <svg aria-hidden="true" focusable="false" class="app-icon text-[10px]" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 144L48 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l144 0 0 144c0 17.7 14.3 32 32 32s32-14.3 32-32l0-144 144 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-144 0 0-144z"></path></svg>
                         <span>Add Expense</span>
                     </button>
                 </div>
-                <button type="button" onclick="MYCARTNG.open()" class="w-full flex items-center justify-center gap-2 bg-white border border-emerald-300 text-emerald-800 rounded-xl py-2.5 text-xs font-bold shadow-sm">
-                    <span aria-hidden="true">📄</span> Import Touch 'n Go PDF (Toll / Parking)
+                <button type="button" onclick="MYCARTNG.open()" class="mc-import-action w-full flex items-center justify-center gap-2 bg-white border border-emerald-300 text-emerald-800 rounded-xl py-2.5 text-xs font-bold shadow-sm">
+                    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12h8m-8 4h8"/></svg> Import Touch 'n Go PDF (Toll / Parking)
                 </button>
-                <section aria-label="Other expenses" class="rounded-2xl border border-slate-200 bg-white p-3 space-y-3">
-                <div class="flex items-center justify-between">
+                <section aria-label="Other expenses" class="mc-other-expenses rounded-2xl border border-slate-200 bg-white p-3 space-y-3">
+                <div class="mc-record-heading flex items-center justify-between">
                     <h3 class="font-bold text-slate-800 text-sm">Other Expenses</h3>
                     <button onclick="openModal('other')" class="bg-slate-800 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow hover:bg-slate-700 transition flex items-center space-x-1.5">
                         <svg aria-hidden="true" focusable="false" class="app-icon text-[10px]" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 144L48 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l144 0 0 144c0 17.7 14.3 32 32 32s32-14.3 32-32l0-144 144 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-144 0 0-144z"></path></svg>
                         <span>Add Other</span>
                     </button>
                 </div>
-                <div id="other-list" class="space-y-2.5"></div>
+                <div id="other-list" class="mc-record-list space-y-2.5"></div>
                 </section>
-                <h4 class="text-xs font-bold text-slate-600">Toll, parking, tax &amp; insurance</h4>
-                <div id="tax-list" class="space-y-2.5"></div>
+                <h4 class="mc-expense-subheading text-xs font-bold text-slate-600">Toll, parking, tax &amp; insurance</h4>
+                <div id="tax-list" class="mc-record-list space-y-2.5"></div>
             </div>
 
             <!-- TAB 5: Trip logs only (Other Expenses now in Expenses tab) -->
-            <div id="tab-trips" class="tab-view space-y-3 hidden">
-                <div class="flex items-center justify-between">
+            <div id="tab-trips" class="mc-record-tab tab-view space-y-3 hidden">
+                <div class="mc-record-heading flex items-center justify-between">
                     <h3 class="font-bold text-slate-800 text-sm">Trip Logs & Mileage</h3>
-                    <button onclick="openModal('trip')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow hover:bg-emerald-700 transition flex items-center space-x-1.5">
+                    <button onclick="openModal('trip')" class="mc-primary-action bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow hover:bg-emerald-700 transition flex items-center space-x-1.5">
                         <svg aria-hidden="true" focusable="false" class="app-icon text-[10px]" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 144L48 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l144 0 0 144c0 17.7 14.3 32 32 32s32-14.3 32-32l0-144 144 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-144 0 0-144z"></path></svg>
                         <span>Add Trip</span>
                     </button>
                 </div>
-                <div id="trip-list" class="space-y-2.5"></div>
+                <div id="trip-list" class="mc-record-list space-y-2.5"></div>
 
 
             </div>
@@ -478,23 +477,23 @@
         </nav>
 
         <!-- Dynamic Entry Add / Edit Modal -->
-        <div id="app-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
-            <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
-                <div class="flex items-center justify-between shrink-0">
+        <div id="app-modal" class="mc-modal-veil fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+            <div class="mc-modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+                <div class="mc-modal-heading">
                     <h3 id="modal-title" class="font-bold text-slate-800 text-base">Add Record</h3>
-                    <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600">
+                    <button type="button" onclick="closeModal()" class="mc-modal-close" aria-label="Close record form">
                         <svg aria-hidden="true" focusable="false" class="app-icon text-lg" viewBox="0 0 384 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"></path></svg>
                     </button>
                 </div>
 
-                <div class="overflow-y-auto flex-1 pr-1">
+                <div class="mc-modal-scroll">
                     <form id="entry-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
                         <input type="hidden" id="form-type" value="">
                         <input type="hidden" id="form-id" value="">
 
                         <!-- Common Date Field -->
                         <div class="space-y-1">
-                            <label class="text-xs font-semibold text-slate-600">Date</label>
+                            <label class="text-xs font-semibold text-slate-600" for="field-date">Date</label>
                             <input type="date" id="field-date" required class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                         </div>
 
@@ -521,21 +520,21 @@
 
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="space-y-1">
-                                    <label class="text-xs font-semibold text-slate-600">Odometer (km)</label>
+                                    <label class="text-xs font-semibold text-slate-600" for="fuel-odometer">Odometer (km)</label>
                                     <input type="number" step="0.1" id="fuel-odometer" placeholder="e.g. 55200" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                                 <div class="space-y-1">
-                                    <label class="text-xs font-semibold text-slate-600">Quantity (Liters)</label>
+                                    <label class="text-xs font-semibold text-slate-600" for="fuel-liters">Quantity (Liters)</label>
                                     <input type="number" step="0.001" id="fuel-liters" placeholder="e.g. 35.5" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="space-y-1">
-                                    <label class="text-xs font-semibold text-slate-600">Total Cost (MYR — original)</label>
+                                    <label class="text-xs font-semibold text-slate-600" for="fuel-cost">Total Cost (MYR — original)</label>
                                     <input type="number" step="0.01" id="fuel-cost" placeholder="e.g. 72.50" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                                 <div class="space-y-1">
-                                    <label class="text-xs font-semibold text-slate-600">Fuel Type (Auto-Remembered)</label>
+                                    <label class="text-xs font-semibold text-slate-600" for="fuel-type-name">Fuel Type (Auto-Remembered)</label>
                                     <select id="fuel-type-name" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                         <option value="RON95">RON95</option>
                                         <option value="RON97">RON97</option>
@@ -550,7 +549,7 @@
                               <small>Odometer difference ÷ litres added now. An estimate unless refills are comparable.</small>
                             </div>
                             <div class="space-y-1">
-                                <label class="text-xs font-semibold text-slate-600">Notes</label>
+                                <label class="text-xs font-semibold text-slate-600" for="fuel-station">Notes</label>
                                 <input type="text" id="fuel-station" placeholder="Additional remarks (optional)" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                         </div>
@@ -559,16 +558,16 @@
                         <div id="fields-maintenance" class="form-section space-y-4 hidden">
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="space-y-1">
-                                    <label class="text-xs font-semibold text-slate-600">Odometer (km)</label>
+                                    <label class="text-xs font-semibold text-slate-600" for="maint-odometer">Odometer (km)</label>
                                     <input type="number" step="0.1" id="maint-odometer" placeholder="e.g. 55000" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                                 <div class="space-y-1">
-                                    <label class="text-xs font-semibold text-slate-600">Total Cost (MYR — original)</label>
+                                    <label class="text-xs font-semibold text-slate-600" for="maint-cost">Total Cost (MYR — original)</label>
                                     <input type="number" step="0.01" id="maint-cost" placeholder="e.g. 180.00" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                             </div>
                             <div class="space-y-1">
-                                <label class="text-xs font-semibold text-slate-600">Service Type</label>
+                                <label class="text-xs font-semibold text-slate-600" for="maint-type">Service Type</label>
                                 <select id="maint-type" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                     <option value="Tire Replacement">Tire Replacement (Reset Tire Mileage)</option>
                                     <option value="Oil Change">Oil Change & Filter</option>
@@ -580,11 +579,11 @@
                                 <label id="mycar-service-reset-label" hidden style="font-size:12px;display:block;margin-top:8px"><input type="checkbox" id="mycar-service-reset"> Reset scheduled maintenance reminder</label>
                             </div>
                             <div class="space-y-1">
-                                <label class="text-xs font-semibold text-slate-600">Workshop / Service Center</label>
+                                <label class="text-xs font-semibold text-slate-600" for="maint-garage">Workshop / Service Center</label>
                                 <input type="text" id="maint-garage" placeholder="e.g. TyrePlus, Petronas AutoExpert" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                             <div class="space-y-1">
-                                <label class="text-xs font-semibold text-slate-600">Detailed Notes</label>
+                                <label class="text-xs font-semibold text-slate-600" for="maint-notes">Detailed Notes</label>
                                 <textarea id="maint-notes" rows="2" placeholder="Parts replaced, tire brand, warranty info..." class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
                             </div>
                         </div>
@@ -593,7 +592,7 @@
                         <div id="fields-tax" class="form-section space-y-4 hidden">
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="space-y-1">
-                                    <label class="text-xs font-semibold text-slate-600">Expense Category</label>
+                                    <label class="text-xs font-semibold text-slate-600" for="tax-type">Expense Category</label>
                                     <select id="tax-type" onchange="updateExpenseFields()" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                         <option value="Toll Pass / RFID / SmartTAG">Toll / RFID / SmartTAG</option>
                                         <option value="Toll Fee">Toll Fee (imported records)</option>
@@ -605,12 +604,12 @@
                                     </select>
                                 </div>
                                 <div class="space-y-1">
-                                    <label class="text-xs font-semibold text-slate-600">Total Cost (MYR — original)</label>
+                                    <label class="text-xs font-semibold text-slate-600" for="tax-cost">Total Cost (MYR — original)</label>
                                     <input type="number" step="0.01" id="tax-cost" placeholder="e.g. 90.00" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                             </div>
                             <div class="space-y-1" id="tax-expiry-group">
-                                <label class="text-xs font-semibold text-slate-600">Expiry Date (reminders for tax / insurance)</label>
+                                <label class="text-xs font-semibold text-slate-600" for="tax-expiry">Expiry Date (reminders for tax / insurance)</label>
                                 <input type="date" id="tax-expiry" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                             <div class="space-y-1">
@@ -628,22 +627,22 @@
                         <!-- TRIP FIELDS -->
                         <div id="fields-trip" class="form-section space-y-4 hidden">
                             <div class="space-y-1">
-                                <label class="text-xs font-semibold text-slate-600">Trip Purpose / Route</label>
+                                <label class="text-xs font-semibold text-slate-600" for="trip-purpose">Trip Purpose / Route</label>
                                 <input type="text" id="trip-purpose" placeholder="e.g. Commute to Office, Balik Kampung" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="space-y-1">
-                                    <label class="text-xs font-semibold text-slate-600">Start Odometer (km)</label>
+                                    <label class="text-xs font-semibold text-slate-600" for="trip-start-odo">Start Odometer (km)</label>
                                     <input type="number" step="0.1" id="trip-start-odo" placeholder="e.g. 55100" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                     <p id="trip-start-hint" class="text-[10px] text-emerald-700 mt-1">Automatically uses previous trip end odometer.</p>
                                 </div>
                                 <div class="space-y-1">
-                                    <label class="text-xs font-semibold text-slate-600">End Odometer (km)</label>
+                                    <label class="text-xs font-semibold text-slate-600" for="trip-end-odo">End Odometer (km)</label>
                                     <input type="number" step="0.1" id="trip-end-odo" placeholder="e.g. 55135" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                             </div>
                             <div class="space-y-1">
-                                <label class="text-xs font-semibold text-slate-600">Notes</label>
+                                <label class="text-xs font-semibold text-slate-600" for="trip-notes">Notes</label>
                                 <input type="text" id="trip-notes" placeholder="Additional remarks..." class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                         </div>
@@ -652,43 +651,42 @@
                         <div id="fields-other" class="form-section space-y-4 hidden">
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="space-y-1">
-                                    <label class="text-xs font-semibold text-slate-600">Expense Title</label>
+                                    <label class="text-xs font-semibold text-slate-600" for="other-desc">Expense Title</label>
                                     <input type="text" id="other-desc" placeholder="e.g. Car Wash, Parking Fee" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                                 <div class="space-y-1">
-                                    <label class="text-xs font-semibold text-slate-600">Total Cost (MYR — original)</label>
+                                    <label class="text-xs font-semibold text-slate-600" for="other-cost">Total Cost (MYR — original)</label>
                                     <input type="number" step="0.01" id="other-cost" placeholder="e.g. 15.00" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                             </div>
                             <div class="space-y-1">
-                                <label class="text-xs font-semibold text-slate-600">Notes</label>
+                                <label class="text-xs font-semibold text-slate-600" for="other-notes">Notes</label>
                                 <input type="text" id="other-notes" placeholder="Remarks..." class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                         </div>
 
-                        <!-- Submit Button -->
-                        <div class="pt-4">
-                            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-md transition flex items-center justify-center space-x-2">
-                                <svg aria-hidden="true" focusable="false" class="app-icon " viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-242.7c0-17-6.7-33.3-18.7-45.3L352 50.7C340 38.7 323.7 32 306.7 32L64 32zm0 96c0-17.7 14.3-32 32-32l192 0c17.7 0 32 14.3 32 32l0 64c0 17.7-14.3 32-32 32L96 224c-17.7 0-32-14.3-32-32l0-64zM224 288a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"></path></svg>
-                                <span>Save Record</span>
-                            </button>
-                        </div>
                     </form>
+                </div>
+                <div class="mc-modal-footer">
+                    <button type="submit" form="entry-form" class="mc-modal-primary flex items-center justify-center gap-2">
+                                <svg aria-hidden="true" focusable="false" class="app-icon " viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l320 0c35.3 0 64-28.7 64-64l0-242.7c0-17-6.7-33.3-18.7-45.3L352 50.7C340 38.7 323.7 32 306.7 32L64 32zm0 96c0-17.7 14.3-32 32-32l192 0c17.7 0 32 14.3 32 32l0 64c0 17.7-14.3 32-32 32L96 224c-17.7 0-32-14.3-32-32l0-64zM224 288a64 64 0 1 1 0 128 64 64 0 1 1 0-128z"></path></svg>
+                        <span>Save Record</span>
+                    </button>
                 </div>
             </div>
         </div>
 
         <!-- Vehicle Fleet Management Modal -->
-        <div id="vehicle-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
-            <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
-                <div class="flex items-center justify-between shrink-0">
-                    <h3 class="font-bold text-slate-800 text-base">Vehicle Fleet & Fuel Memory</h3>
-                    <button onclick="closeVehicleModal()" class="text-slate-400 hover:text-slate-600">
+        <div id="vehicle-modal" class="mc-modal-veil fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+            <div class="mc-modal-panel mc-fleet-panel" role="dialog" aria-modal="true" aria-labelledby="mc-fleet-title">
+                <div class="mc-modal-heading mc-modal-wave">
+                    <h3 id="mc-fleet-title">Vehicle Fleet & Fuel Memory</h3>
+                    <button type="button" onclick="closeVehicleModal()" class="mc-modal-close" aria-label="Close vehicle fleet">
                         <svg aria-hidden="true" focusable="false" class="app-icon text-lg" viewBox="0 0 384 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"></path></svg>
                     </button>
                 </div>
                 
-                <div class="space-y-3 overflow-y-auto flex-1 pr-1">
+                <div class="mc-modal-scroll space-y-3">
                     <div id="vehicle-list-container" class="space-y-2">
                         <!-- Populated by JS -->
                     </div>
@@ -699,17 +697,17 @@
                             <input type="hidden" id="veh-id" value="">
                             <div class="grid grid-cols-2 gap-2">
                                 <div class="space-y-1">
-                                    <label class="text-[11px] font-semibold text-slate-600">Vehicle Name</label>
+                                    <label class="text-[11px] font-semibold text-slate-600" for="veh-name">Vehicle Name</label>
                                     <input type="text" id="veh-name" required placeholder="e.g. Perodua Myvi" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                                 <div class="space-y-1">
-                                    <label class="text-[11px] font-semibold text-slate-600">Plate Number</label>
+                                    <label class="text-[11px] font-semibold text-slate-600" for="veh-plate">Plate Number</label>
                                     <input type="text" id="veh-plate" required placeholder="e.g. VAA 1234" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <div class="space-y-1">
-                                    <label class="text-[11px] font-semibold text-slate-600">Default Fuel Type</label>
+                                    <label class="text-[11px] font-semibold text-slate-600" for="veh-fuel">Default Fuel Type</label>
                                     <select id="veh-fuel" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-2 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                         <option value="RON95">RON95</option>
                                         <option value="RON97">RON97</option>
@@ -718,46 +716,44 @@
                                     </select>
                                 </div>
                                 <div class="space-y-1">
-                                    <label class="text-[11px] font-semibold text-slate-600">Current Odometer (km)</label>
+                                    <label class="text-[11px] font-semibold text-slate-600" for="veh-odo">Current Odometer (km)</label>
                                     <input type="number" id="veh-odo" placeholder="e.g. 55200" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <div class="space-y-1">
-                                    <label class="text-[11px] font-semibold text-slate-600">Tire Lifespan Limit (km)</label>
+                                    <label class="text-[11px] font-semibold text-slate-600" for="veh-tire-limit">Tire Lifespan Limit (km)</label>
                                     <input type="number" id="veh-tire-limit" value="40000" placeholder="40000" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                                 <div class="space-y-1">
-                                    <label class="text-[11px] font-semibold text-slate-600">Last Tire Change Odo</label>
+                                    <label class="text-[11px] font-semibold text-slate-600" for="veh-last-tire-odo">Last Tire Change Odo</label>
                                     <input type="number" id="veh-last-tire-odo" placeholder="e.g. 15000" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 </div>
                             </div>
-                            <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs transition">Save Vehicle</button>
                         </form>
                     </div>
                 </div>
+                <div class="mc-modal-footer"><button type="submit" form="vehicle-form" class="mc-modal-primary">Save Vehicle</button></div>
             </div>
         </div>
 
         <!-- App Logo Brand Preview Modal -->
-        <div id="logo-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
-            <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-4 text-center">
-                <div class="flex items-center justify-between">
-                    <h3 class="font-bold text-slate-800 text-base">MYCAR Brand Identity</h3>
-                    <button onclick="closeLogoModal()" class="text-slate-400 hover:text-slate-600">
+        <div id="logo-modal" class="mc-modal-veil fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+            <div class="mc-modal-panel mc-brand-panel" role="dialog" aria-modal="true" aria-labelledby="mc-brand-title">
+                <div class="mc-modal-heading">
+                    <h3 id="mc-brand-title">MYCAR Brand Identity</h3>
+                    <button type="button" onclick="closeLogoModal()" class="mc-modal-close" aria-label="Close brand identity">
                         <svg aria-hidden="true" focusable="false" class="app-icon text-lg" viewBox="0 0 384 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z"></path></svg>
                     </button>
                 </div>
-                <div class="py-4 flex flex-col items-center justify-center space-y-3">
-                    <div class="w-24 h-24 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 shadow-xl flex flex-col items-center justify-center p-3 border-2 border-emerald-500/40 relative">
-                        <div class="flex flex-col items-center justify-center leading-tight mb-1">
-                            <span class="font-black text-2xl tracking-tight text-emerald-400">MY</span>
-                            <span class="font-normal text-xl tracking-tight text-white">CAR</span>
-                        </div>
+                <div class="mc-modal-scroll mc-brand-body">
+                    <div class="mc-brand-stage">
+                      <img class="mc-brand-asset" src="./assets/premium-ui/glossy_emerald_my_car_icon.webp"
+                           alt="MYCAR" width="484" height="484" loading="lazy" decoding="async">
                     </div>
                     <p class="text-xs text-slate-600 font-medium">Google-inspired modern minimalist icon featuring distinct bold green <span class="font-bold text-emerald-600">MY</span> and clean white <span class="font-bold text-slate-800">CAR</span> typography.</p>
                 </div>
-                <button onclick="closeLogoModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Got It</button>
+                <div class="mc-modal-footer"><button type="button" onclick="closeLogoModal()" class="mc-modal-primary">Got It</button></div>
             </div>
         </div>
 
@@ -765,7 +761,7 @@
 <style id="mycar-settings-v2-style">
 #settings-modal .sv2-restore-file[hidden]{display:block!important;position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)} #settings-modal .sv2-file-picker{display:grid;justify-items:center;gap:5px;padding:14px;margin-top:8px;border:1.5px solid #059669;border-radius:12px;background:#fff;color:#065f46;cursor:pointer;text-align:center;min-height:78px} #settings-modal .sv2-file-picker small{color:#64748b;font-weight:400;font-size:12px} #settings-modal .sv2-restore-file:focus-visible+.sv2-file-picker{outline:2px solid #059669;outline-offset:3px} #settings-modal .sv2-restore-file:disabled+.sv2-file-picker{opacity:.55;cursor:not-allowed} #settings-modal .sv2-filename{font-size:12px;color:#475569;overflow-wrap:anywhere} #settings-modal #sv2-recovery-tools button:not([hidden]){display:block;width:100%;margin:7px 0;padding:12px 8px!important;text-align:center;white-space:normal;line-height:1.3} #settings-modal .sv2-recovery-title{display:block;font-size:14px;font-weight:700} #settings-modal .sv2-recovery-subtitle{display:block;font-size:11px;font-weight:400;margin-top:4px} #settings-modal #sv2-update-status{font-size:12px;color:#475569;line-height:1.5}
 #settings-modal [hidden]{display:none!important} #settings-modal .sv2-shell{background:#f4f6f8;width:100%;max-width:28rem;border-radius:24px;max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:#172b25;padding:16px} #settings-modal .sv2-header{position:sticky;top:-16px;background:#f4f6f8;z-index:2;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;padding:10px 0;margin-bottom:8px} #settings-modal .sv2-header button{min-height:44px;border-radius:12px;color:#475569;font-size:24px} #settings-modal .sv2-title{font-size:17px;font-weight:750} #settings-modal .sv2-group-label{font-size:11px;letter-spacing:.07em;color:#64748b;font-weight:700;margin:17px 6px 6px} #settings-modal .sv2-group,#settings-modal .sv2-page{background:white;border-radius:15px;padding:12px;display:grid;gap:12px} #settings-modal .sv2-group{padding:0 12px;gap:0} #settings-modal .sv2-row{display:grid;grid-template-columns:38px 1fr 16px;gap:11px;align-items:center;text-align:left;min-height:66px;padding:10px 0;width:100%;border-bottom:1px solid #eef0f3} #settings-modal .sv2-row:last-child{border:0} #settings-modal .sv2-row strong{display:block;font-size:14px;font-weight:650} #settings-modal .sv2-row small{display:block;font-size:11px;color:#64748b;margin-top:2px} #settings-modal .sv2-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;color:#263f37} #settings-modal .sv2-chevron{font-size:23px;color:#94a3b8} #settings-modal .sv2-account{background:#153d34;color:white;border-radius:16px;padding:14px;display:grid;gap:10px} #settings-modal .sv2-account #account-email{color:#dbece6;overflow-wrap:anywhere;white-space:normal} #settings-modal .sv2-avatar{display:grid;place-items:center;background:#376155;color:white;font-size:20px;font-weight:700;border-radius:50%;width:48px;height:48px;overflow:hidden;flex:none} #settings-modal .sv2-avatar img{width:100%;height:100%;object-fit:cover;grid-area:1/1} #settings-modal .sv2-avatar span{grid-area:1/1} #settings-modal .sv2-account button{color:white;text-align:left;min-height:44px} #settings-modal .sv2-page button:not([hidden]),#settings-modal .sv2-page select{min-height:44px} #settings-modal .sv2-page input[type=file]{max-width:100%} #settings-modal .sv2-page button:focus-visible,#settings-modal .sv2-row:focus-visible,#settings-modal .sv2-header button:focus-visible{outline:2px solid #059669;outline-offset:2px} #settings-modal .sv2-avatar-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap} #settings-modal .sv2-avatar-tools button{padding:8px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:12px;font-weight:650} #settings-modal .sv2-danger{border:1px solid #fecaca;border-radius:12px;padding:12px;display:grid;gap:7px} #settings-modal .sv2-footer{text-align:center;font-size:11px;color:#64748b;padding:15px 0 3px} #settings-modal .sv2-status{font-size:12px;color:#dbece6;overflow-wrap:anywhere} #settings-modal details summary{cursor:pointer;font-weight:650;font-size:13px;padding:9px 0} @media(max-width:360px){#settings-modal .sv2-shell{padding:10px} #settings-modal .sv2-row small{font-size:10px}}
-</style><div id="settings-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden"><div class="sv2-shell" role="dialog" aria-modal="true" aria-labelledby="sv2-title"><div class="sv2-header"><button id="sv2-back" type="button" data-settings-go="home" aria-label="Back to settings" hidden>‹</button><span id="sv2-title" class="sv2-title" style="grid-column:2">Settings</span><button type="button" onclick="closeSettingsModal()" aria-label="Close settings" style="grid-column:3">×</button></div><section data-settings-page="home"><div class="sv2-account"><button type="button" data-settings-go="account" style="display:flex;align-items:center;gap:12px;width:100%"><span class="sv2-avatar" id="sv2-home-avatar" aria-hidden="true"><span>A</span><img alt="" hidden></span><span style="flex:1;min-width:0"><strong>My Account</strong><p id="account-email" class="text-xs font-semibold text-slate-900 truncate">—</p></span><span aria-hidden="true">›</span></button><div class="sv2-status" id="sv2-home-sync" aria-live="polite">Checking sync status…</div></div><h4 class="sv2-group-label">GENERAL</h4><div class="sv2-group"><button type="button" class="sv2-row" data-settings-go="account"><span class="sv2-icon" style="background:#e0edff" aria-hidden="true">♙</span><span><strong>Account</strong><small>Profile, password & sign out</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button><button type="button" class="sv2-row" data-settings-go="display"><span class="sv2-icon" style="background:#f0e7ff" aria-hidden="true">≡</span><span><strong>Display & Preferences</strong><small>Currency settings</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button><button type="button" class="sv2-row" data-settings-go="sync"><span class="sv2-icon" style="background:#dcfce7" aria-hidden="true">☁</span><span><strong>Cloud & Sync</strong><small>Sync status and connection</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button></div><h4 class="sv2-group-label">DATA MANAGEMENT</h4><div class="sv2-group"><button type="button" class="sv2-row" data-settings-go="export"><span class="sv2-icon" style="background:#e0f2fe" aria-hidden="true">↓</span><span><strong>Export & Backup</strong><small>Download reports and backup</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button><button type="button" class="sv2-row" data-settings-go="restore"><span class="sv2-icon" style="background:#ffedd5" aria-hidden="true">↺</span><span><strong>Restore Data</strong><small>Verify and restore a backup</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button></div><h4 class="sv2-group-label">APPLICATION</h4><div class="sv2-group"><button type="button" class="sv2-row" data-settings-go="app"><span class="sv2-icon" style="background:#e2e8f0" aria-hidden="true">ⓘ</span><span><strong>About MYCAR</strong><small>Version, updates & installation</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button><button type="button" class="sv2-row" data-settings-go="advanced"><span class="sv2-icon" style="background:#f1f5f9" aria-hidden="true">⚙</span><span><strong>Advanced Settings</strong><small>Recovery and data management</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button></div><div class="sv2-footer">MYCAR v3.5.4-service-ui.1</div></section><section data-settings-page="account" hidden class="sv2-page"><div class="sv2-avatar-tools"><span class="sv2-avatar" id="sv2-account-avatar" aria-hidden="true"><span>A</span><img alt="" hidden></span><div><strong id="sv2-account-label"></strong><p class="text-xs text-slate-500">Profile photo · This device only</p></div><input id="sv2-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><button id="sv2-avatar-choose" type="button">Change photo</button><button id="sv2-avatar-remove" type="button">Remove photo</button><p id="sv2-avatar-status" role="status" class="text-xs text-slate-600"></p></div><button type="button" onclick="AuthManager.showPasswordUpdate()" class="text-[11px] font-bold text-emerald-800 underline">Change password</button><button type="button" onclick="AuthManager.signOut()" class="rounded-xl bg-white border border-emerald-200 text-slate-800 px-3 py-2 text-xs font-bold">Log out</button></section><section data-settings-page="display" hidden class="sv2-page"><div class="space-y-1">
+</style><div id="settings-modal" class="mc-modal-veil fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden"><div class="sv2-shell" role="dialog" aria-modal="true" aria-labelledby="sv2-title"><div class="sv2-header"><button id="sv2-back" type="button" data-settings-go="home" aria-label="Back to settings" hidden>‹</button><span id="sv2-title" class="sv2-title" style="grid-column:2">Settings</span><button type="button" onclick="closeSettingsModal()" aria-label="Close settings" style="grid-column:3">×</button></div><section data-settings-page="home"><div class="sv2-account"><button type="button" data-settings-go="account" style="display:flex;align-items:center;gap:12px;width:100%"><span class="sv2-avatar" id="sv2-home-avatar" aria-hidden="true"><span>A</span><img alt="" hidden></span><span style="flex:1;min-width:0"><strong>My Account</strong><p id="account-email" class="text-xs font-semibold text-slate-900 truncate">—</p></span><span aria-hidden="true">›</span></button><div class="sv2-status" id="sv2-home-sync" aria-live="polite">Checking sync status…</div></div><h4 class="sv2-group-label">GENERAL</h4><div class="sv2-group"><button type="button" class="sv2-row" data-settings-go="account"><span class="sv2-icon" style="background:#e0edff" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></span><span><strong>Account</strong><small>Profile, password & sign out</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button><button type="button" class="sv2-row" data-settings-go="display"><span class="sv2-icon" style="background:#f0e7ff" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="white"/><circle cx="15" cy="12" r="2" fill="white"/><circle cx="10" cy="18" r="2" fill="white"/></svg></span><span><strong>Display & Preferences</strong><small>Currency settings</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button><button type="button" class="sv2-row" data-settings-go="sync"><span class="sv2-icon" style="background:#dcfce7" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 18a4 4 0 0 1-.7-7.9 6 6 0 0 1 11.5 1.3A3.3 3.3 0 0 1 17 18Z"/></svg></span><span><strong>Cloud & Sync</strong><small>Sync status and connection</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button></div><h4 class="sv2-group-label">DATA MANAGEMENT</h4><div class="sv2-group"><button type="button" class="sv2-row" data-settings-go="export"><span class="sv2-icon" style="background:#e0f2fe" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg></span><span><strong>Export & Backup</strong><small>Download reports and backup</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button><button type="button" class="sv2-row" data-settings-go="restore"><span class="sv2-icon" style="background:#ffedd5" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 11a7 7 0 1 1 1 6M5 5v6h6"/></svg></span><span><strong>Restore Data</strong><small>Verify and restore a backup</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button></div><h4 class="sv2-group-label">APPLICATION</h4><div class="sv2-group"><button type="button" class="sv2-row" data-settings-go="app"><span class="sv2-icon" style="background:#e2e8f0" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></svg></span><span><strong>About MYCAR</strong><small>Version, updates & installation</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button><button type="button" class="sv2-row" data-settings-go="advanced"><span class="sv2-icon" style="background:#f1f5f9" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="m12 3 2 3 4 .5.5 4 2.5 2-2.5 2-.5 4-4 .5-2 2.5-2-2.5-4-.5-.5-4L3 12.5l2.5-2 .5-4 4-.5z"/><circle cx="12" cy="12" r="2.5"/></svg></span><span><strong>Advanced Settings</strong><small>Recovery and data management</small></span><span aria-hidden="true" class="sv2-chevron">›</span></button></div><div class="sv2-footer">MYCAR v3.5.4-service-ui.1</div></section><section data-settings-page="account" hidden class="sv2-page"><div class="sv2-avatar-tools"><span class="sv2-avatar" id="sv2-account-avatar" aria-hidden="true"><span>A</span><img alt="" hidden></span><div><strong id="sv2-account-label"></strong><p class="text-xs text-slate-500">Profile photo · This device only</p></div><input id="sv2-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><button id="sv2-avatar-choose" type="button">Change photo</button><button id="sv2-avatar-remove" type="button">Remove photo</button><p id="sv2-avatar-status" role="status" class="text-xs text-slate-600"></p></div><button type="button" onclick="AuthManager.showPasswordUpdate()" class="text-[11px] font-bold text-emerald-800 underline">Change password</button><button type="button" onclick="AuthManager.signOut()" class="rounded-xl bg-white border border-emerald-200 text-slate-800 px-3 py-2 text-xs font-bold">Log out</button></section><section data-settings-page="display" hidden class="sv2-page"><div class="space-y-1">
                         <label class="text-xs font-semibold text-slate-600">Display Currency (base MYR)</label>
                         <select id="mycar-currency-select" aria-label="Display currency" onchange="MYCARCurrency.choose(this.value)" class="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 font-bold">
                           <option value="MYR">MYR — Malaysian Ringgit (RM) · Default</option>
@@ -821,6 +817,7 @@
                         </section></section><section data-settings-page="app" hidden class="sv2-page"><div class="text-center text-[11px] text-slate-500">MYCAR v3.5.4-service-ui.1</div>
                         <button id="sv2-update-check" type="button" onclick="checkMYCARUpdates()" class="w-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold py-2.5 rounded-xl text-xs transition">Check for app updates</button><p id="sv2-update-status" role="status" aria-live="polite"></p>
                         <button id="install-app-btn" onclick="installMYCAR()" class="hidden w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">Install MYCAR App</button>
+                        <a href="./third-party-licenses.html" class="block w-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-bold py-2.5 rounded-xl text-xs text-center">Open Source Licenses</a>
                         <p id="install-hint" class="text-[11px] text-slate-500">On Android: browser menu → Install app. On iPhone: Share → Add to Home Screen.</p></section><section data-settings-page="advanced" hidden class="sv2-page"><button type="button" data-settings-go="recovery" class="sv2-row"><span class="sv2-icon" aria-hidden="true">↺</span><span><strong>Recovery tools</strong><small>Reverse restore or recover operation status</small></span><span class="sv2-chevron">›</span></button><button type="button" id="import-legacy-btn" onclick="importLegacyMYCARData()" class="hidden text-[11px] font-bold text-emerald-800 underline">Import older MYCAR records on this device</button><div class="sv2-danger"><strong class="text-rose-700">Danger Zone</strong><p class="text-xs text-slate-600">Reset all records. Use only if you understand the consequences.</p><button onclick="clearAllData()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold py-2.5 rounded-xl text-xs transition">
                             Clear All Data (Start Fresh)
                         </button></div></section></div></div>
@@ -853,14 +850,18 @@
     </section>
 
 <dialog id="mycar-news-dialog" aria-labelledby="mycar-news-title">
-      <h2 id="mycar-news-title">What's New</h2>
-      <p>New features and improvements in MYCAR.</p>
-      <div id="mycar-news-list"></div>
-      <button type="button" id="mycar-news-close">Close</button>
+      <div class="mc-modal-heading mc-modal-wave">
+        <h2 id="mycar-news-title">What's New</h2>
+        <form method="dialog"><button type="submit" class="mc-modal-close" aria-label="Close what's new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+      </div>
+      <p class="mc-news-intro">New features and improvements in MYCAR.</p>
+      <div id="mycar-news-list" class="mc-modal-scroll"></div>
+      <div class="mc-modal-footer"><button type="button" id="mycar-news-close" class="mc-modal-primary">Close</button></div>
     </dialog>
 <dialog id="mycar-service-dialog" aria-labelledby="mycar-service-title">
 <form id="mycar-service-form">
-<h2 id="mycar-service-title">Service Reminder Settings</h2><p id="mycar-service-vehicle"></p>
+<div class="mc-service-dialog-heading"><h2 id="mycar-service-title">Service Reminder Settings</h2><p id="mycar-service-vehicle"></p></div>
+<div class="mc-modal-scroll">
 <label><input type="checkbox" id="sr-enabled"> Enable service reminder</label>
 <label>Last service odometer (km)<input type="number" id="sr-odo" min="0" step="0.1"></label>
 <label>Last service date<input type="date" id="sr-date"></label>
@@ -869,7 +870,8 @@
 <label>Advance warning (km)<input type="number" id="sr-warning-km" min="0" max="1000000" step="1"></label>
 <label>Advance warning (days)<input type="number" id="sr-warning-days" min="0" max="3650" step="1"></label>
 <p>Set the interval specified for your vehicle. The first due condition triggers the alert.</p><p id="sr-error" role="alert" style="color:#b91c1c"></p>
-<div class="flex gap-2"><button type="submit" id="mycar-service-save">Save settings</button><button type="button" id="mycar-service-cancel">Cancel</button></div>
+</div>
+<div class="mc-modal-footer mc-service-dialog-actions"><button type="submit" id="mycar-service-save" class="mc-modal-primary">Save settings</button><button type="button" id="mycar-service-cancel">Cancel</button></div>
 </form></dialog>
     <!-- JavaScript Application Logic -->
     <script src="./auth-config.js?v=3.5.0-rc.2-production.1" defer></script>
