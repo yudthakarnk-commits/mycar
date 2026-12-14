@@ -1519,8 +1519,8 @@ body:has(> #mycar-app-shell:not([hidden])) {
   font-size: clamp(2.125rem, 4vw, 2.5rem) !important;
   font-weight: 650;
   letter-spacing: -.035em !important;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 #tab-dashboard .mycar-car-photo {
   height: clamp(94px, 25vw, 146px) !important;
@@ -1625,12 +1625,18 @@ body:has(> #mycar-app-shell:not([hidden])) {
 #recent-activities-list > div > div p:first-child { color: var(--mc-text); font-size: 14px; font-weight: 650; }
 #recent-activities-list > div > span { color: var(--mc-text); font-size: 14px; text-align: right; overflow-wrap: anywhere; }
 
+@media (max-width: 639px) {
+  #tab-dashboard .mycar-hero-main {
+    grid-template-columns: minmax(0, 1fr) clamp(86px, 32%, 156px) !important;
+  }
+  #tab-dashboard .mycar-hero-amount { container-type: inline-size; }
+  #tab-dashboard #sum-total-cost {
+    font-size: 1.125rem !important;
+    font-size: clamp(1.125rem, 13cqi, 2.125rem) !important;
+  }
+}
 @media (max-width: 375px) {
   #mycar-app-shell { --mc-gutter: 12px; }
-  #tab-dashboard .mycar-hero-main {
-    grid-template-columns: minmax(0, 1fr) minmax(92px, 36%) !important;
-    gap: 6px !important;
-  }
 }
 @media (max-width: 359px) {
   #mycar-app-shell > header.mycar-v341-header { flex-wrap: wrap; gap: 4px; }

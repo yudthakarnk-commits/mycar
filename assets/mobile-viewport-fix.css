@@ -24,9 +24,10 @@
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    height: 100dvh !important;
+    /* The fixed inset defines the viewport edges in installed mode. */
+    height: auto !important;
     min-height: 0 !important;
-    max-height: 100dvh !important;
+    max-height: none !important;
     border: 0 !important;
     border-radius: 0 !important;
     margin: 0 !important;
@@ -91,7 +92,7 @@
     margin: 0 !important;
     padding-left: max(8px, env(safe-area-inset-left));
     padding-right: max(8px, env(safe-area-inset-right));
-    padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
   }
   #mycar-app-shell > nav > button {
     min-width: 0 !important;
@@ -156,4 +157,37 @@
   #mycar-app-shell > header > div:first-child > div:first-child { flex-shrink: 0; }
   #header-vehicle-select { max-width: 51vw !important; }
   #main-content { padding-left: 10px !important; padding-right: 10px !important; }
+}
+
+/* Restore the Production mobile geometry on iOS in both browser and app windows. */
+@media (max-width: 639px) {
+  @supports (-webkit-touch-callout: none) {
+    #mycar-app-shell:not([hidden]) {
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+    }
+
+    #mycar-app-shell > nav {
+      padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)) !important;
+    }
+  }
+}
+
+/* Some iPhone app windows expose the full screen through lvh while dvh
+   excludes the top safe area. Keep the dynamic layout during text entry. */
+@media (max-width: 639px) and (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) and (height: 100lvh) {
+    /* Match the signed-in page backing beneath the translucent status bar. */
+    html:has(body > #mycar-app-shell:not([hidden])),
+    body:has(> #mycar-app-shell:not([hidden])) {
+      background-color: var(--mc-navy);
+    }
+
+    html:has(#mycar-app-shell:not([hidden])):not(:has(:is(input, textarea, [contenteditable]):focus)),
+    body:has(> #mycar-app-shell:not([hidden])):not(:has(:is(input, textarea, [contenteditable]):focus)),
+    body:not(:has(:is(input, textarea, [contenteditable]):focus)) > #mycar-app-shell:not([hidden]) {
+      height: 100lvh !important;
+      max-height: 100lvh !important;
+    }
+  }
 }
