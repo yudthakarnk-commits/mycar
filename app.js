@@ -537,7 +537,7 @@
             const intervalMap=new Map(fuelIntervals(activeVeh.id).map(x=>[x.item.id,x]));
             list.forEach(item => {
                 const interval=intervalMap.get(item.id);
-                const estimate=interval?.distance!=null ? ` · ${fmtCount(interval.distance)} km${interval.rate!=null?' · ~'+interval.rate.toFixed(1)+' km/L':''}` : '';
+                const estimate=interval?.distance!=null ? `<p class="mc-fuel-interval">${fmtCount(interval.distance)} km${interval.rate!=null?' · ~'+interval.rate.toFixed(1)+' km/L':''}</p>` : '';
                 html += `
                     <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between">
                         <div class="flex items-center space-x-3">
@@ -546,7 +546,8 @@
                             </div>
                             <div>
                                 <h4 class="font-bold text-slate-800 text-xs">${escapeHTML(item.fuelType || 'RON95')} • ${item.liters} L</h4>
-                                <p class="text-[10px] text-slate-500">${item.date} | ${escapeHTML(item.notes||item.station||'')} (${fmtCount(item.odometer)} km)${estimate}</p>
+                                <p class="text-[10px] text-slate-500">${item.date} | ${escapeHTML(item.notes||item.station||'')} (${fmtCount(item.odometer)} km)</p>
+                                ${estimate}
                             </div>
                         </div>
                         <div class="flex items-center space-x-3">
@@ -657,10 +658,12 @@
                             </div>
                             <div>
                                 <h4 class="font-bold text-slate-800 text-xs">${escapeHTML(item.purpose)}</h4>
-                                <p class="text-[10px] text-slate-500">${item.date} | ${item.distance} km (${item.startOdometer} ➔ ${item.endOdometer})</p>
+                                <p class="text-[10px] text-slate-500">${item.date}</p>
+                                <p class="mc-trip-odometer">${item.startOdometer} ➔ ${item.endOdometer}</p>
                             </div>
                         </div>
                         <div class="flex items-center space-x-3">
+                            <span class="font-bold text-slate-900 text-sm">${item.distance} km</span>
                             <button onclick="editItem('trips', '${item.id}')" title="Edit" aria-label="Edit record" class="text-emerald-600 hover:text-emerald-800 text-xs w-7 h-7 inline-flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="app-icon " viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M362.7 19.3L314.3 67.7 444.3 197.7l48.4-48.4c25-25 25-65.5 0-90.5L453.3 19.3c-25-25-65.5-25-90.5 0zm-71 71L58.6 323.5c-10.4 10.4-18 23.3-22.2 37.4L1 481.2C-1.5 489.7 .8 498.8 7 505s15.3 8.5 23.7 6.1l120.3-35.4c14.1-4.2 27-11.8 37.4-22.2L421.7 220.3 291.7 90.3z"></path></svg></button>
                             <button onclick="deleteItem('trips', '${item.id}')" class="text-slate-400 hover:text-rose-600 text-xs w-7 h-7 inline-flex items-center justify-center">
                                 <svg aria-hidden="true" focusable="false" class="app-icon " viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M135.2 17.7L128 32 32 32C14.3 32 0 46.3 0 64S14.3 96 32 96l384 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0-7.2-14.3C307.4 6.8 296.3 0 284.2 0L163.8 0c-12.1 0-23.2 6.8-28.6 17.7zM416 128L32 128 53.2 467c1.6 25.3 22.6 45 47.9 45l245.8 0c25.3 0 46.3-19.7 47.9-45L416 128z"></path></svg>
@@ -1041,24 +1044,81 @@
             const container = document.getElementById('vehicle-list-container');
             if (!container) return;
 
+            const accountKey = STORAGE_KEY;
+            const accountId = AuthManager.currentUser?.id;
+            const activeId = dbData.activeVehicleId;
+            const photoUrl = activeId ? MYCARVehiclePhotos.activeFleetPhotoUrl(activeId) : null;
             let html = '';
             dbData.vehicles.forEach(v => {
-                const isSelected = v.id === dbData.activeVehicleId;
+                const isSelected = v.id === activeId;
                 html += `
                     <div class="bg-slate-50 border ${isSelected ? 'border-emerald-500 ring-1 ring-emerald-500' : 'border-slate-200'} p-3 rounded-2xl flex items-center justify-between">
-                        <div>
+                        <div class="mc-fleet-content">
                             <h4 class="font-bold text-slate-800 text-xs">${escapeHTML(v.name)} ${isSelected ? '<span class="text-[9px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded ml-1">Active</span>' : ''}</h4>
-                            <p class="text-[10px] text-slate-500">Plate: ${escapeHTML(v.plate)} | Fuel: ${escapeHTML(v.defaultFuel)} | Odo: ${v.currentOdometer} km</p>
+                            ${isSelected ? `<p class="mc-fleet-meta text-slate-500">
+                                <span>Plate: ${escapeHTML(v.plate)}</span>
+                                <span>Fuel: ${escapeHTML(v.defaultFuel)}</span>
+                                <span>Odo: <span class="mc-fleet-distance">${escapeHTML(
+                                    Number.isFinite(v.currentOdometer) && v.currentOdometer >= 0
+                                        ? v.currentOdometer.toLocaleString(undefined, { maximumSignificantDigits: 21 })
+                                        : String(v.currentOdometer)
+                                )} km</span></span>
+                            </p>` : `<p class="text-[10px] text-slate-500">Plate: ${escapeHTML(v.plate)} | Fuel: ${escapeHTML(v.defaultFuel)} | Odo: ${escapeHTML(String(v.currentOdometer))} km</p>`}
                         </div>
                         <div class="flex items-center space-x-2">
                             ${!isSelected ? `<button onclick="switchActiveVehicle('${v.id}')" class="text-[10px] bg-slate-900 text-white px-2 py-1 rounded-lg font-bold">Select</button>` : ''}
                             <button onclick="editVehicle('${v.id}')" aria-label="Edit vehicle" title="Edit vehicle" class="text-emerald-600 hover:text-emerald-800 text-xs w-7 h-7 inline-flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="app-icon " viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M362.7 19.3L314.3 67.7 444.3 197.7l48.4-48.4c25-25 25-65.5 0-90.5L453.3 19.3c-25-25-65.5-25-90.5 0zm-71 71L58.6 323.5c-10.4 10.4-18 23.3-22.2 37.4L1 481.2C-1.5 489.7 .8 498.8 7 505s15.3 8.5 23.7 6.1l120.3-35.4c14.1-4.2 27-11.8 37.4-22.2L421.7 220.3 291.7 90.3z"></path></svg></button>
-                            <button onclick="deleteVehicle('${v.id}')" class="text-rose-500 hover:text-rose-700 text-xs w-7 h-7 inline-flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="app-icon " viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M135.2 17.7L128 32 32 32C14.3 32 0 46.3 0 64S14.3 96 32 96l384 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0-7.2-14.3C307.4 6.8 296.3 0 284.2 0L163.8 0c-12.1 0-23.2 6.8-28.6 17.7zM416 128L32 128 53.2 467c1.6 25.3 22.6 45 47.9 45l245.8 0c25.3 0 46.3-19.7 47.9-45L416 128z"></path></svg></button>
+                            <button onclick="deleteVehicle('${v.id}')" aria-label="Delete vehicle" class="text-rose-500 hover:text-rose-700 text-xs w-7 h-7 inline-flex items-center justify-center"><svg aria-hidden="true" focusable="false" class="app-icon " viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M135.2 17.7L128 32 32 32C14.3 32 0 46.3 0 64S14.3 96 32 96l384 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0-7.2-14.3C307.4 6.8 296.3 0 284.2 0L163.8 0c-12.1 0-23.2 6.8-28.6 17.7zM416 128L32 128 53.2 467c1.6 25.3 22.6 45 47.9 45l245.8 0c25.3 0 46.3-19.7 47.9-45L416 128z"></path></svg></button>
                         </div>
                     </div>
                 `;
             });
             container.innerHTML = html;
+            const shell = document.getElementById('mycar-app-shell');
+            const modal = document.getElementById('vehicle-modal');
+            const selector = document.getElementById('header-vehicle-select');
+            const activeCard = container.querySelector('.border-emerald-500');
+            if (activeCard && photoUrl) {
+                const photo = document.createElement('img');
+                photo.className = 'mc-fleet-photo';
+                photo.alt = '';
+                photo.hidden = true;
+                photo.addEventListener('error', () => photo.remove(), {once:true});
+                photo.addEventListener('load', () => {
+                    if (photo.isConnected && STORAGE_KEY === accountKey &&
+                        MYCARVehiclePhotos.activeFleetPhotoUrl(activeId) === photoUrl &&
+                        !shell.hidden && !modal.classList.contains('hidden')) photo.hidden = false;
+                    else photo.remove();
+                }, {once:true});
+                activeCard.append(photo);
+                photo.src = photoUrl;
+            }
+            const firstRow = container.firstElementChild;
+            if (!firstRow) return;
+
+            // The existing selector refresh and shell visibility signal account and vehicle changes.
+            const observer = new MutationObserver(() => {
+                if (container.firstElementChild !== firstRow) {
+                    observer.disconnect();
+                } else if (shell.hidden || STORAGE_KEY !== accountKey || AuthManager.currentUser?.id !== accountId) {
+                    observer.disconnect();
+                    container.replaceChildren();
+                    closeVehicleModal();
+                } else if (modal.classList.contains('hidden')) {
+                    observer.disconnect();
+                    activeCard?.querySelector('.mc-fleet-photo')?.remove();
+                } else if (dbData.activeVehicleId !== activeId ||
+                           (activeId && MYCARVehiclePhotos.activeFleetPhotoUrl(activeId) !== photoUrl)) {
+                    const hadFocus = container.contains(document.activeElement);
+                    observer.disconnect();
+                    renderVehicleManagementList();
+                    if (hadFocus) container.querySelector('.border-emerald-500 button[aria-label="Edit vehicle"]')?.focus();
+                }
+            });
+            observer.observe(container, {childList:true});
+            observer.observe(selector, {childList:true});
+            observer.observe(shell, {attributes:true,attributeFilter:['hidden']});
+            observer.observe(modal, {attributes:true,attributeFilter:['class']});
         }
 
         function editVehicle(id) {
@@ -1313,6 +1373,7 @@
     list.replaceChildren();
     for(const r of releases){
       const article=document.createElement('article'),time=document.createElement('time'),title=document.createElement('h3'),desc=document.createElement('p');
+      article.dataset.releaseId=r.id;
       if(r.date)time.dateTime=r.date;time.textContent=(r.date||'This release')+(seen.has(r.id)?'':' · NEW');
       title.textContent=r.title;desc.textContent=r.description;article.append(time,title,desc);list.append(article);
     }
