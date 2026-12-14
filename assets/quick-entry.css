@@ -202,3 +202,13 @@
 @container (max-width: 265px) {
   #app-modal[data-quick-entry] .form-section .grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Give iPhone native number and select controls separate rows in Quick Fuel. */
+@media (max-width: 639px) {
+  #app-modal[data-quick-entry] #fields-fuel > .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.qe-fuel-short,
+#app-modal[data-quick-entry] #fields-fuel .qe-fuel-original { display: none; }
+#app-modal[data-quick-entry] #fields-fuel .qe-fuel-short { display: inline; }
