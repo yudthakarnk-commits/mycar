@@ -20,6 +20,14 @@
     trip: {label:'Trip', form:'trip', collection:'trips', primary:'trip-purpose'},
     other: {label:'Expenses', form:'other', collection:'other', amount:'other-cost', primary:'other-desc'}
   };
+  const formIcons = {
+    fuel: 'M4 21V4h10v17M3 21h12M6 7h6v5H6zM14 14h2v3a2 2 0 0 0 4 0V9l-3-3',
+    toll: 'M4 20V7h16v13M2 7h20M4 12h16M8 12v5m8-5v5',
+    parking: 'M4 3h16v18H4zM9 17V7h4a3 3 0 0 1 0 6H9',
+    service: 'M14 7l3 3 4-4a6 6 0 0 1-8 8l-6 6a2 2 0 0 1-3-3l6-6a6 6 0 0 1 8-8z',
+    expenses: 'M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8m-8 4h4',
+    trip: 'M6 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 7v3a2 2 0 0 0 2 2h8a2 2 0 0 1 2 2v3'
+  };
   let draft;
   let sheetContext;
   let sequence = 0;
@@ -66,6 +74,8 @@
     for (const input of draft.required) input.required = false;
     draft = null;
     delete modal.dataset.quickEntry;
+    byId('quick-entry-form-vehicle').textContent = '';
+    expand.hidden = true;
     review.hidden = true;
     suggestions.replaceChildren();
   }
@@ -125,13 +135,13 @@
     openModal(action.form);
 
     const vehicle = getActiveVehicle();
-    draft = {...source, required:[], formType:action.form};
+    draft = {...source, required:[], formType:action.form, title:action.label};
     modal.dataset.quickEntry = scan ? 'full' : 'compact';
     review.hidden = false;
     expand.hidden = scan;
     byId('quick-entry-review-label').textContent = repeat
       ? 'Review this new entry for ' + vehicle.name + '. Save to confirm.'
-      : vehicle.name + ' · Review the details before saving.';
+      : '';
 
     if (action.form === 'fuel') {
       setField('fuel-type-name',last.fuelType || vehicle.defaultFuel);
@@ -182,9 +192,16 @@
         draft.required.push(field);
       }
     }
+    byId('modal-title').textContent = 'Quick ' + action.label;
+    byId('quick-entry-form-vehicle').textContent = vehicle.name;
+    byId('quick-entry-form-icon').firstElementChild.setAttribute('d',formIcons[key] || formIcons.expenses);
     if (scan) byId('receipt-file-input').click();
     else byId(action.primary).focus({preventScroll:true});
   }
+
+  byId('tax-type').addEventListener('change', () => {
+    if (draft?.formType === 'tax') byId('modal-title').textContent = 'Quick ' + draft.title;
+  });
 
   launcher.addEventListener('click',showSheet);
   sheet.addEventListener('click',event => {

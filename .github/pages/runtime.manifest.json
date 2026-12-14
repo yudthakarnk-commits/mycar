@@ -17,7 +17,7 @@
     "tests/staging-sync.test.mjs"
   ],
   "candidate": {
-    "version": "1.0.1-quick-entry.1",
+    "version": "1.0.1-quick-entry.1.1",
     "sourceCommit": "84bfe7296e968b14c04097eae896dc37af30d078",
     "fileCount": 49,
     "files": {
@@ -42,7 +42,7 @@
       "icons/apple-touch-icon.png": "546040ffb7b4f02eb709318143bf72c5700d8d579c5e7ad4207789795e78458f",
       "icons/icon-192.png": "3cb17b101904a1d72c3ac8b78e808ddc55ab24ac2e18e2c0d7e15f4385529063",
       "icons/icon-512.png": "1b5a601465b3a1a83b380d6e3fc976f73baeb1b550d065e0cbccc2ea2f578774",
-      "index.html": "b21f96ae4cfa4cbc2efc85b748d0d0b99c180299e6bdfec5ac3977c43ba226c2",
+      "index.html": "20f684abb91b88d601187da6529ec871b34a6f1308a9035a18977c6b4b9c012a",
       "licenses/Eigen-COPYING.README.txt": "db640ff2bd90c6abd6a4d3fbb351e0ee4d555417cf840492054d1cbb2ea85644",
       "licenses/MPL-2.0.txt": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172",
       "licenses/MYCAR-Eigen-Source.zip": "9135483318ae48a281efa888868394f0a62b9e23a9416c162f6a27ee4a021ed0",
@@ -63,13 +63,13 @@
       "receipt-integrated-ui.js": "77d2c1c336ca6a3d9a8235d8527904f1d7192cc475e7e2fc558d8993602838a4",
       "restore-dry-run.js": "1bc0b8eb125329183c8fb3ba0431a1cc854230276a4e74df6efc301bfb0ce7cb",
       "rpc-restore.js": "f7b03ddd47d6c39d7e12fe5c060e38819acc334b25fc9659adb9c46f95feccf9",
-      "service-worker.js": "e6b53b1e2ed0e54474d9a75c4ef65ed0e83e32134bb38a47a4aaf8d0b4ef3ed9",
+      "service-worker.js": "83d10b9ee811c3d1ff6beab766309d3f0c27100cacc3af351b337b83177967fc",
       "sync-health.js": "cc3a6143f118855b6ca247eb8e615e9ac30a1778fccfda68cfd5656bd087eed5",
       "third-party-licenses.html": "d507a77b50d5e059ddd15e63cba004bbe9055f6993d2a52d9647a092a839283b",
       "tng-import.js": "54faddbf9f03cbd753797b64cafeaea88f33460184f64d7206c72957d3ad43cd",
       "vehicle-photos.js": "d5b6f7b9649e43136d213bb9da256106ef561c333f5ec4ce1965b26a9fa21c03",
-      "quick-entry.js": "be49f799f07b053889fcb126ec1883d899ac5dea82aad02dd3b53c6e5a9633d6",
-      "assets/quick-entry.css": "64c0ba3bf1cbbc79148d2b43949619c88312b5baad78090975e839e8c2aef467"
+      "quick-entry.js": "a17e34c3a46384896c16602f451ccbdb7006bc4abdee99269f768c34b8d30965",
+      "assets/quick-entry.css": "b74e9d077cca4d3541a7f4e2923f39e236b576bf9fb414529bcec5f4f4c1fb01"
     }
   },
   "rollback": {
