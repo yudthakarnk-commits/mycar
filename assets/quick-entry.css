@@ -1,0 +1,214 @@
+.quick-entry-rail {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  flex: none;
+  padding: 4px max(12px, env(safe-area-inset-right)) 6px;
+  background: var(--mc-bg);
+}
+.quick-entry-launch {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 15px;
+  border-radius: 999px;
+  background: var(--mc-deep);
+  color: white;
+  font-size: .875rem;
+  font-weight: 750;
+  box-shadow: 0 3px 12px rgb(16 28 40 / 20%);
+}
+.quick-entry-launch svg { width: 17px; height: 17px; }
+.quick-entry-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 32rem);
+  max-width: 100%;
+  max-height: min(88dvh, 44rem);
+  margin: 0 auto;
+  padding: 16px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 24px 24px 0 0;
+  border: 1px solid var(--mc-border);
+  background: var(--mc-bg);
+  color: var(--mc-text);
+}
+.quick-entry-sheet::backdrop { background: rgb(16 28 40 / 58%); }
+.quick-entry-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.quick-entry-heading h2 { font-size: 1.25rem; font-weight: 800; color: var(--mc-navy); }
+.quick-entry-heading p { color: var(--mc-muted); font-size: .8rem; overflow-wrap: anywhere; }
+.quick-entry-sheet button:not(.quick-entry-launch),
+.quick-entry-review button {
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid var(--mc-border);
+  border-radius: 12px;
+  background: var(--mc-surface);
+  color: var(--mc-deep);
+  font-size: .875rem;
+  font-weight: 700;
+}
+.quick-entry-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.quick-entry-grid button { min-width: 0; }
+.quick-entry-scan { width: 100%; margin: 10px 0 16px; }
+.quick-entry-sheet h3 { margin-bottom: 6px; font-size: .9rem; font-weight: 800; }
+#quick-entry-recent { display: grid; gap: 6px; font-size: .85rem; color: var(--mc-muted); }
+#quick-entry-recent button { text-align: left; overflow-wrap: anywhere; }
+.quick-entry-review { padding: 10px; border: 1px solid var(--mc-border); border-radius: 12px; background: var(--mc-bg); }
+.quick-entry-review p { font-size: .82rem; margin-bottom: 6px; }
+#quick-entry-suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
+#quick-entry-suggestions:not(:empty) { margin-bottom: 6px; }
+#app-modal[data-quick-entry='compact'] :is(
+  #fields-fuel > div:has(> #receipt-file-input),
+  #fuel-estimate-panel,
+  #fields-maintenance > div:has(> #maint-notes),
+  #fields-trip > div:has(> #trip-notes),
+  #fields-other > div:has(> #other-notes)
+),
+#app-modal[data-quick-entry] #expense-add-another { display: none !important; }
+.quick-entry-sheet button:focus-visible, .quick-entry-launch:focus-visible, .quick-entry-review button:focus-visible {
+  outline: 2px solid var(--mc-primary);
+  outline-offset: 2px;
+}
+@media (min-width: 640px) {
+  .quick-entry-sheet { inset: 0; margin: auto; height: fit-content; border-radius: 24px; }
+}
+
+/* Layout for the existing record modal when launched from Quick Entry. */
+#quick-entry-form-icon, #quick-entry-form-vehicle, .qe-amount-short { display: none; }
+#app-modal[data-quick-entry] .mc-modal-heading {
+  grid-template-columns: 36px minmax(0, 1fr) 44px;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  row-gap: 0;
+  padding: 10px 12px;
+  background: var(--mc-navy);
+}
+#app-modal[data-quick-entry] #quick-entry-form-icon {
+  display: block;
+  grid-area: 1 / 1 / 3 / 2;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 11px;
+  color: #a0edc0;
+  background: var(--mc-deep);
+}
+#app-modal[data-quick-entry] #modal-title {
+  grid-area: 1 / 2;
+  color: white;
+  font-size: 1.0625rem;
+  text-align: left;
+}
+#app-modal[data-quick-entry] #quick-entry-form-vehicle {
+  display: block;
+  grid-area: 2 / 2;
+  color: #bfe7d4;
+  font-size: .8125rem;
+  overflow-wrap: anywhere;
+}
+#app-modal[data-quick-entry] .mc-modal-close {
+  grid-area: 1 / 3 / 3;
+  color: white;
+}
+#app-modal[data-quick-entry] .mc-modal-scroll {
+  min-width: 0;
+  scroll-padding-block: 12px;
+}
+#app-modal[data-quick-entry] #entry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  container-type: inline-size;
+}
+#app-modal[data-quick-entry] #entry-form > *,
+#app-modal[data-quick-entry] .form-section > * { margin-block: 0; }
+#app-modal[data-quick-entry] .form-section:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+#app-modal[data-quick-entry] .form-section .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px;
+}
+#app-modal[data-quick-entry] #fields-tax .grid { grid-template-columns: minmax(0, 1fr); }
+#app-modal[data-quick-entry] #entry-form :is(.grid > div, .space-y-1) { min-width: 0; }
+#app-modal[data-quick-entry] #entry-form :is(input:not([type=checkbox], [type=file], [type=hidden]), select, textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 7px 9px;
+  font-size: 16px;
+  line-height: 1.25;
+}
+#app-modal[data-quick-entry] input:is([type=date], [type=time])::-webkit-date-and-time-value {
+  min-width: 0;
+  margin: 0;
+  text-align: start;
+}
+#app-modal[data-quick-entry] #entry-form :is(#field-date, #tax-time) {
+  width: min(100%, 13rem);
+}
+#app-modal[data-quick-entry] #entry-form label:not(:has(input)) {
+  display: block;
+  line-height: 1.2;
+}
+#app-modal[data-quick-entry] .qe-amount-original { display: none; }
+#app-modal[data-quick-entry] .qe-amount-short { display: inline; }
+#app-modal[data-quick-entry] #entry-form input:is(#tax-cost, #fuel-cost, #maint-cost, #other-cost) {
+  background: var(--mc-surface);
+  border-color: #87ad9f;
+  color: var(--mc-deep);
+  font-size: 1.125rem;
+  font-weight: 750;
+}
+#app-modal[data-quick-entry] .quick-entry-review {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#app-modal[data-quick-entry] .quick-entry-review:has(p:empty):has(#quick-entry-suggestions:empty) { display: none; }
+#app-modal[data-quick-entry] .quick-entry-review p:empty { display: none; }
+#app-modal[data-quick-entry] #quick-entry-suggestions { margin: 0; }
+#app-modal[data-quick-entry] .quick-entry-review button {
+  padding: 4px 8px;
+  font-size: .75rem;
+}
+#quick-entry-expand { display: none; }
+#app-modal[data-quick-entry] .mc-modal-footer {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+#app-modal[data-quick-entry] #quick-entry-expand:not([hidden]) {
+  display: block;
+  min-height: 44px;
+  padding: 5px 9px;
+  color: var(--mc-deep);
+  font-size: .8125rem;
+  font-weight: 750;
+}
+#app-modal[data-quick-entry] .mc-modal-footer:has(#quick-entry-expand[hidden]) { grid-template-columns: minmax(0, 1fr); }
+@container (max-width: 265px) {
+  #app-modal[data-quick-entry] .form-section .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Give iPhone native number and select controls separate rows in Quick Fuel. */
+@media (max-width: 639px) {
+  #app-modal[data-quick-entry] #fields-fuel > .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.qe-fuel-short,
+#app-modal[data-quick-entry] #fields-fuel .qe-fuel-original { display: none; }
+#app-modal[data-quick-entry] #fields-fuel .qe-fuel-short { display: inline; }
