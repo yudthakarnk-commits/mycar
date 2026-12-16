@@ -1342,6 +1342,26 @@
 (function(){
   'use strict';
   const releases=Object.freeze([
+    {
+      id:'smart-quick-entry-v1.1.2',
+      date:null,
+      title:'MYCAR V1.1.2 is here!',
+      sections:[
+        {heading:'New Features',items:[
+          'Smart Quick Entry for all six record types.',
+          'Recent Entries and Repeat Last Entry.',
+          'Smart Autofill and Quick Receipt Scan.'
+        ]},
+        {heading:'Improvements & Bug Fixes',items:[
+          'Improved Quick Entry form layouts.',
+          'Suggested values are now optional.',
+          'Improved Trip saving and validation feedback.',
+          'Improved cloud sync conflict detection.',
+          'Current month and year as the default filter.',
+          'Cleaner fuel consumption display.'
+        ]}
+      ]
+    },
     {id:'service-ui-v2.1',date:null,title:'Service & tire forecast',description:'See service distance and days remaining, tire mileage and estimated replacement date in the redesigned Service tab.'},
     {id:'settings-ui-v2.1',date:null,title:'Settings redesigned',description:'Find settings in clear categories and add a profile photo on this device.'},
     {id:'service-reminder-v1',date:null,title:'Smart Service Reminder',description:'Configure service intervals for each vehicle. The Service tab shows an amber or red badge when maintenance approaches or is due.'},
@@ -1374,10 +1394,30 @@
     if(dialog.open)return;
     list.replaceChildren();
     for(const r of releases){
-      const article=document.createElement('article'),time=document.createElement('time'),title=document.createElement('h3'),desc=document.createElement('p');
+      const article=document.createElement('article'),time=document.createElement('time'),title=document.createElement('h3');
       article.dataset.releaseId=r.id;
       if(r.date)time.dateTime=r.date;time.textContent=(r.date||'This release')+(seen.has(r.id)?'':' · NEW');
-      title.textContent=r.title;desc.textContent=r.description;article.append(time,title,desc);list.append(article);
+      title.textContent=r.title;
+      article.append(time,title);
+      if(r.sections){
+        for(const section of r.sections){
+          const heading=document.createElement('h4'),items=document.createElement('ul');
+          heading.textContent=section.heading;
+          heading.className='mt-2 text-xs font-bold';
+          items.className='list-disc pl-4 text-sm';
+          for(const text of section.items){
+            const item=document.createElement('li');
+            item.textContent=text;
+            items.append(item);
+          }
+          article.append(heading,items);
+        }
+      } else {
+        const desc=document.createElement('p');
+        desc.textContent=r.description;
+        article.append(desc);
+      }
+      list.append(article);
     }
     dialog.showModal();
     for(const r of releases)seen.add(r.id);
