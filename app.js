@@ -287,18 +287,21 @@
             }, 2500);
         }
 
-        function initYearFilter() {
+        function initYearFilter(initialDate) {
             const yearSelect = document.getElementById('filter-year');
             if (!yearSelect) return;
-            const currentYear=new Date().getFullYear();
+            const currentYear=(initialDate || new Date()).getFullYear();
+            const selectedYear=initialDate ? String(currentYear) : yearSelect.value;
             const years = new Set(Array.from({length:6},(_,i)=>currentYear-i));
+            if (/^\d{4}$/.test(selectedYear)) years.add(Number(selectedYear));
             for (const col of ['fuel','maintenance','tax','trips','other'])
                 for (const entry of dbData[col] || []) {
                     const y=Number(String(entry.date||'').slice(0,4));
                     if (y >= 1900 && y <= currentYear+5) years.add(y);
                 }
             yearSelect.innerHTML='<option value="all">All Years</option>'+
-                [...years].sort((a,b)=>b-a).map(y=>`<option value="${y}" ${y===currentYear?'selected':''}>${y}</option>`).join('');
+                [...years].sort((a,b)=>b-a).map(y=>`<option value="${y}">${y}</option>`).join('');
+            yearSelect.value=selectedYear === 'all' || years.has(Number(selectedYear)) ? selectedYear : String(currentYear);
         }
 
         function loadData() {
@@ -498,7 +501,7 @@
             if (sumDistEl) sumDistEl.textContent = odometer == null ? '—' : `${odometer.toLocaleString('en-US')} km`;
             const tripSumEl = document.getElementById('sum-trip-distance');
             if (tripSumEl) tripSumEl.textContent = `Logged trips: ${totalDistance.toLocaleString('en-US')} km`;
-            if (sumEffEl) sumEffEl.textContent = avgEff === '—' ? '—' : `${avgEff} km/L (est.)`;
+            if (sumEffEl) sumEffEl.textContent = avgEff === '—' ? '—' : `${avgEff} km/L`;
 
             const cfCost = document.getElementById('card-fuel-cost');
             const cfCount = document.getElementById('card-fuel-count');
@@ -1252,7 +1255,9 @@
             STORAGE_KEY = `mycar_auth_v1:${AuthManager.projectId}:${user.id}`;
             dbData = newEmptyData();
             loadData();
-            initYearFilter();
+            const today=new Date();
+            document.getElementById('filter-month').value=String(today.getMonth());
+            initYearFilter(today);
             updateVehicleSelector();
             switchTab('dashboard');
             document.getElementById('account-email').textContent = user.email || user.id;
@@ -1275,10 +1280,7 @@
                     dbData=updated;
                     lastSavedSnapshot=JSON.parse(JSON.stringify(dbData));
                     localStorage.setItem(STORAGE_KEY,JSON.stringify(dbData));
-                    const yearEl=document.getElementById('filter-year');
-                    const year=yearEl?.value;
                     initYearFilter();
-                    if(yearEl && [...yearEl.options].some(opt=>opt.value===year)) yearEl.value=year;
                     updateVehicleSelector();
                     refreshActiveView();
                 }

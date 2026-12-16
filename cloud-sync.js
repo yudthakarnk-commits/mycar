@@ -71,7 +71,15 @@ const MYCARCloud = (() => {
     for(const row of rows)out[keyOf(row.collection,row.record_id)]={payload:row.deleted?{}:row.payload,deleted:!!row.deleted};
     return out;
   }
-  const same=(a,b)=>JSON.stringify(a??null)===JSON.stringify(b??null);
+  function same(a,b) {
+    if(a===b || (a==null && b==null)) return true;
+    if(!a || !b || typeof a!=='object' || typeof b!=='object') return false;
+    if(Array.isArray(a)!==Array.isArray(b)) return false;
+    if(Array.isArray(a)) return a.length===b.length && a.every((value,index)=>same(value,b[index]));
+    const keys=Object.keys(a);
+    return keys.length===Object.keys(b).length &&
+      keys.every(key=>Object.hasOwn(b,key) && same(a[key],b[key]));
+  }
   function queueEntry(collection, id, payload, deleted) {
     if(!COLLECTIONS.includes(collection)||!isSafeRecord({id})) return;
     const key=keyOf(collection,id),old=pending[key];
@@ -87,7 +95,7 @@ const MYCARCloud = (() => {
       const oldMap=new Map((before[collection]||[]).filter(isSafeRecord).map(r=>[r.id,r]));
       const newMap=new Map((after[collection]||[]).filter(isSafeRecord).map(r=>[r.id,r]));
       for (const [id, record] of newMap) {
-        if(!oldMap.has(id) || JSON.stringify(oldMap.get(id))!==JSON.stringify(record)) queueEntry(collection,id,record,false);
+        if(!oldMap.has(id) || !same(oldMap.get(id),record)) queueEntry(collection,id,record,false);
       }
       for (const id of oldMap.keys()) if(!newMap.has(id)) queueEntry(collection,id,{},true);
     }
@@ -221,6 +229,32 @@ const MYCARCloud = (() => {
       for(const record of local[collection]||[]) if(isSafeRecord(record)) queueEntry(collection,record.id,record,false);
     saveQueue();
   }
+  function acknowledgeFlight(flight, revision, updateRemote) {
+    if(!Number.isSafeInteger(revision)) throw new Error('Invalid sync acknowledgment revision');
+    for(const [key,sent] of flight.entries) {
+      const acknowledged={payload:sent.deleted?{}:clone(sent.payload),deleted:!!sent.deleted};
+      if(updateRemote) currentRemote[key]=acknowledged;
+      const queued=pending[key];
+      if(!queued) continue;
+      if(queued.deleted===sent.deleted && same(queued.payload,sent.payload)) {
+        delete pending[key];
+      } else if(queued.baseKnown===sent.baseKnown && queued.baseRevision===sent.baseRevision && same(queued.base,sent.base)) {
+        // A newer local edit of this row was queued while our request was in flight.
+        // Its base is our acknowledged write. A later server edit still conflicts.
+        queued.baseKnown=true;
+        queued.base=clone(acknowledged);
+        queued.baseRevision=revision;
+      }
+    }
+    saveQueue();
+    if(updateRemote) {
+      knownRemote=clone(currentRemote);
+      knownRevision=revision;
+      localStorage.setItem(baselineKey(),JSON.stringify(knownRemote));
+      localStorage.setItem(baselineRevisionKey(),String(knownRevision));
+    }
+    saveFlight(null);
+  }
   async function flushQueue(expectedGeneration) {
     if (serverRevision === null) throw new Error('Account revision unavailable');
     let flight=readFlight();
@@ -228,19 +262,17 @@ const MYCARCloud = (() => {
     if(flight){
       const status=await rpc('mycar_get_sync_state',{p_request_id:flight.requestId});
       if(status?.request?.operation==='apply'){
-        serverRevision=Number(status.request.revision);
-        for(const [key,sent] of flight.entries){
-          if(pending[key] && same(pending[key].payload,sent.payload) && pending[key].deleted===sent.deleted)delete pending[key];
-        }
-        saveQueue();saveFlight(null);
-        return;
+        if(!active||generation!==expectedGeneration) return;
+        // The currently fetched server snapshot can be newer than this recovered receipt.
+        acknowledgeFlight(flight,Number(status.request.revision),false);
+        flight=null;
       }
       // Never replay an unconfirmed old request without preserving its original revision.
     }
-    const collision=conflictFor(currentRemote||{});
-    if(collision){showConflict(collision);return;}
     for (let attempt=0;attempt<100;attempt++) {
       if (!active||generation!==expectedGeneration) return;
+      const collision=conflictFor(currentRemote||{});
+      if(collision){showConflict(collision);return;}
       if (!flight) {
         const chunk=Object.entries(pending).slice(0,50);
         if (!chunk.length) return;
@@ -279,18 +311,7 @@ const MYCARCloud = (() => {
       }
       if (!active||generation!==expectedGeneration) return;
       serverRevision=Number(result.revision);
-      // Acknowledged writes become the new server baseline for subsequent local edits.
-      if(currentRemote){
-        for(const [,sent] of flight.entries){
-          const k=keyOf(sent.collection,sent.record_id);
-          currentRemote[k]={payload:sent.deleted?{}:clone(sent.payload),deleted:!!sent.deleted};
-        }
-      }
-      for (const [key,sent] of flight.entries) {
-        if(JSON.stringify(pending[key])===JSON.stringify(sent)) delete pending[key];
-      }
-      saveQueue();
-      saveFlight(null);
+      acknowledgeFlight(flight,serverRevision,true);
       flight=null;
     }
     throw new Error('Sync exceeds safe batch limit; remaining edits retained');
