@@ -1372,7 +1372,20 @@
   const keyFor=user=>user?.id?'mycar-production-news-v1:'+AuthManager.projectId+':'+user.id:null;
   const visible=()=>releases.filter(release=>!dismissed.has(release.id));
   const ids=values=>new Set(Array.isArray(values)?values.filter(value=>typeof value==='string'):[]);
-  let key=null, seen=new Set(), dismissed=new Set(), undo=[], history=false;
+  let key=null, seen=new Set(), dismissed=new Set(), undo=[], history=false, undoTimer;
+  function clearUndo(){
+    clearTimeout(undoTimer);
+    undo=[];
+    el('mycar-news-snackbar').hidden=true;
+  }
+  function scheduleUndoExpiry(){
+    clearTimeout(undoTimer);
+    undoTimer=setTimeout(()=>{
+      const snackbar=el('mycar-news-snackbar');
+      if(snackbar.contains(document.activeElement)||snackbar.matches(':hover'))return;
+      clearUndo();
+    },12000);
+  }
   function load(){
     try{
       const saved=JSON.parse(localStorage.getItem(key)||'[]');
@@ -1392,7 +1405,7 @@
     key=null;
     seen=new Set();
     dismissed=new Set();
-    undo=[];
+    clearUndo();
     history=false;
     paint();
   }
@@ -1411,15 +1424,24 @@
     el('mycar-news-mark').disabled=!entries.some(r=>!seen.has(r.id));
     el('mycar-news-clear').hidden=history;
     el('mycar-news-clear').disabled=!entries.length;
-    el('mycar-news-undo').hidden=history||!undo.some(id=>dismissed.has(id));
+    el('mycar-news-snackbar').hidden=history||!undo.some(id=>dismissed.has(id));
+    el('mycar-news-title').textContent=history?'Release history':"What's New";
     el('mycar-news-history').textContent=history?'Back to notifications':'Release history';
     for(const r of entries){
-      const article=document.createElement('article'),time=document.createElement('time'),title=document.createElement('h3');
+      const article=document.createElement('article');
+      const header=document.createElement('div'),label=document.createElement('div'),content=document.createElement('div');
+      const time=document.createElement(r.date?'time':'span'),title=document.createElement('h3');
+      header.className='mc-news-card-header';
+      label.className='mc-news-card-label';
+      content.className='mc-news-card-content';
+      time.className='mc-news-meta';
       article.dataset.releaseId=r.id;
       if(r.date)time.dateTime=r.date;
-      time.textContent=(r.date||'This release')+(history||seen.has(r.id)?'':' · NEW');
+      time.textContent=(r.date||(r.id==='smart-quick-entry-v1.1.2'?'V1.1.2':'Previous release'))+(history||seen.has(r.id)?'':' · NEW');
       title.textContent=r.title;
-      article.append(time,title);
+      label.append(title,time);
+      header.append(label);
+      article.append(header,content);
       if(r.sections){
         for(const section of r.sections){
           const heading=document.createElement('h4'),items=document.createElement('ul');
@@ -1431,21 +1453,27 @@
             item.textContent=text;
             items.append(item);
           }
-          article.append(heading,items);
+          content.append(heading,items);
         }
       } else {
         const desc=document.createElement('p');
         desc.textContent=r.description;
-        article.append(desc);
+        content.append(desc);
       }
       if(!history){
         const button=document.createElement('button');
         button.type='button';
-        button.className='mc-news-action';
-        button.textContent='Delete';
+        button.className='mc-news-action mc-news-delete';
+        const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+        icon.setAttribute('viewBox','0 0 24 24');
+        icon.setAttribute('aria-hidden','true');
+        const path=document.createElementNS(icon.namespaceURI,'path');
+        path.setAttribute('d','M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5');
+        icon.append(path);
+        button.append(icon);
         button.setAttribute('aria-label','Delete notification: '+r.title);
         button.addEventListener('click',()=>dismiss([r.id]));
-        article.append(button);
+        header.append(button);
       }
       list.append(article);
     }
@@ -1473,16 +1501,21 @@
   }
   function dismiss(notificationIds){
     const added=[];
+    const message=notificationIds.length===1?'Notification deleted.':'Notifications cleared.';
     if(!update((_,next)=>{
       for(const id of notificationIds){
         if(next.has(id))continue;
         next.add(id);
         added.push(id);
       }
-    },notificationIds.length===1?'Notification deleted.':'Notifications cleared.'))return;
-    if(added.length)undo=added;
+    },''))return;
+    if(added.length){
+      undo=added;
+      el('mycar-news-snackbar-message').textContent=message;
+      scheduleUndoExpiry();
+    }
     render();
-    if(!el('mycar-news-undo').hidden)el('mycar-news-undo').focus();
+    el('mycar-news-history').focus();
   }
   function open(){
     const dialog=el('mycar-news-dialog');
@@ -1501,6 +1534,7 @@
     history=!history;
     el('mycar-news-status').textContent='';
     render();
+    el('mycar-news-scroll').scrollTop=0;
   });
   bind('clear',()=>{
     const selected=visible().map(r=>r.id);
@@ -1516,7 +1550,7 @@
   });
   bind('undo',()=>{
     if(update((_,next)=>{for(const id of undo)next.delete(id);},'Notifications restored.')){
-      undo=[];
+      clearUndo();
       render();
       el('mycar-news-history').focus();
     }
@@ -1524,10 +1558,12 @@
   window.addEventListener('storage',event=>{
     if(!key||event.key!==key||!load())return;
     // Another open tab may have restored and dismissed the same release again.
-    undo=[];
+    clearUndo();
     paint();
     if(el('mycar-news-dialog').open)render();
   });
+  el('mycar-news-snackbar').addEventListener('focusout',scheduleUndoExpiry);
+  el('mycar-news-snackbar').addEventListener('pointerleave',scheduleUndoExpiry);
   el('mycar-news-dialog').addEventListener('close',()=>{
     if(!el('mycar-app-shell').hidden)el('mycar-news-button').focus();
   });
