@@ -2176,16 +2176,11 @@ body:has(.mc-modal-veil:not(.hidden), #mycar-news-dialog[open], #mycar-service-d
 }
 #mycar-news-dialog #mycar-news-list { padding-top: 2px; }
 #mycar-news-dialog article {
-  display: grid;
-  grid-template-columns: 38px minmax(0,1fr);
-  column-gap: 10px;
-  row-gap: 3px;
   padding: 10px 0;
   border-color: #e5e6de;
 }
-#mycar-news-dialog article::before {
+#mycar-news-dialog article .mc-news-card-header::before {
   content: "";
-  grid-area: 1 / 1 / span 3 / 2;
   width: 38px;
   height: 38px;
   border-radius: 12px;
@@ -2196,7 +2191,7 @@ body:has(.mc-modal-veil:not(.hidden), #mycar-news-dialog[open], #mycar-service-d
   background-size: 21px;
   background-position: center;
 }
-#mycar-news-dialog article :is(time,h3,p) { grid-column: 2; margin: 0; }
+#mycar-news-dialog article :is(time,h3,p) { margin: 0; }
 #mycar-news-dialog article time {
   justify-self: start;
   color: #20503c;
@@ -2498,12 +2493,9 @@ body:has(.mc-modal-veil:not(.hidden), #mycar-news-dialog[open], #mycar-service-d
   text-wrap: pretty;
 }
 #mycar-news-dialog article {
-  grid-template-columns: 46px minmax(0,1fr);
-  column-gap: 11px;
-  row-gap: 3px;
   padding-block: 12px;
 }
-#mycar-news-dialog article::before {
+#mycar-news-dialog article .mc-news-card-header::before {
   width: 44px;
   height: 44px;
   margin-top: 3px;
@@ -2697,27 +2689,27 @@ body:has(.mc-modal-veil:not(.hidden), #mycar-news-dialog[open], #mycar-service-d
   filter: drop-shadow(0 5px 5px rgb(0 23 18 / 30%));
 }
 #vehicle-modal .mc-fleet-photo[hidden] { display: none; }
-#mycar-news-dialog article::before {
+#mycar-news-dialog article .mc-news-card-header::before {
   background-color: #ebeee8;
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23455d53%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6%203h9l3%203v15H6zM14%203v4h4M9%2011h6m-6%204h6%22%2F%3E%3C%2Fsvg%3E");
 }
-#mycar-news-dialog article[data-release-id="service-ui-v2.1"]::before {
+#mycar-news-dialog article[data-release-id="service-ui-v2.1"] .mc-news-card-header::before {
   background-color: #dcece8;
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2320574d%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3Cpath%20d%3D%22M12%204v5m7%207-4.5-2.5M5%2016l4.5-2.5%22%2F%3E%3C%2Fsvg%3E");
 }
-#mycar-news-dialog article[data-release-id="settings-ui-v2.1"]::before {
+#mycar-news-dialog article[data-release-id="settings-ui-v2.1"] .mc-news-card-header::before {
   background-color: #dff0e4;
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23175439%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m10%203-1%203-3%201-2%203%202%202v2l-1%202%202%203%203-1%202%203h3l1-3%203-1%201-3-2-2v-2l1-2-2-3-3%201-2-3Z%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%2F%3E%3C%2Fsvg%3E");
 }
-#mycar-news-dialog article[data-release-id="service-reminder-v1"]::before {
+#mycar-news-dialog article[data-release-id="service-reminder-v1"] .mc-news-card-header::before {
   background-color: #e6e7f6;
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23373e6b%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M21%207a5%205%200%200%201-6.7%204.7l-7.6%207.6a2%202%200%200%201-2.8-2.8l7.6-7.6A5%205%200%200%201%2017%203l-3%203%203%203%204-3Z%22%2F%3E%3C%2Fsvg%3E");
 }
-#mycar-news-dialog article[data-release-id="whats-new-v1"]::before {
+#mycar-news-dialog article[data-release-id="whats-new-v1"] .mc-news-card-header::before {
   background-color: #dcf2df;
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23145641%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%208a6%206%200%200%200-12%200c0%207-3%207-3%209h18c0-2-3-2-3-9m-8%2012a2%202%200%200%200%204%200%22%2F%3E%3C%2Fsvg%3E");
 }
-#mycar-news-dialog article[data-release-id="ocr-v9"]::before {
+#mycar-news-dialog article[data-release-id="ocr-v9"] .mc-news-card-header::before {
   background-color: #fae1df;
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%239e2f32%22%20stroke-width%3D%221.65%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%209V5h4m8%200h4v4m0%206v4h-4m-8%200H4v-4M8%209h8m-8%203h8m-8%203h5%22%2F%3E%3C%2Fsvg%3E");
 }
@@ -2804,12 +2796,9 @@ body:has(.mc-modal-veil:not(.hidden), #mycar-news-dialog[open], #mycar-service-d
 #mycar-news-dialog .mc-news-intro { font-size: 15px; margin: 0 14px 9px; }
 #mycar-news-dialog #mycar-news-list { padding-inline: 20px; }
 #mycar-news-dialog article {
-  grid-template-columns: 51px minmax(0,1fr);
-  column-gap: 16px;
-  row-gap: 2px;
   padding-block: 11px;
 }
-#mycar-news-dialog article::before { width: 50px; height: 49px; background-size: 26px; }
+#mycar-news-dialog article .mc-news-card-header::before { width: 50px; height: 49px; background-size: 26px; }
 #mycar-news-dialog article p { color: #293a4b; line-height: 1.38; }
 #mycar-news-dialog article time { padding-inline: 8px; }
 #mycar-news-dialog .mc-modal-footer { padding-inline: 20px; }
@@ -3096,3 +3085,83 @@ body:has(.mc-modal-veil:not(.hidden), #mycar-news-dialog[open], #mycar-service-d
 #vehicle-modal #vehicle-list-container > .border-emerald-500 > div:last-of-type {
   column-gap: 2px;
 }
+
+/* Notification cards and scrollable release notes. */
+dialog#mycar-news-dialog[open][aria-labelledby] {
+  position: fixed;
+  inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  width: min(calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 24px), 26rem);
+  max-height: min(80vh, calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px));
+  max-height: min(80dvh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px));
+}
+#mycar-news-dialog .mc-modal-heading { padding: 8px 10px 4px; }
+#mycar-news-dialog .mc-news-actions, #mycar-news-dialog .mc-news-footer-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#mycar-news-dialog .mc-news-actions {
+  flex: none;
+  padding: 0 14px 6px;
+  border-bottom: 1px solid #e5e6de;
+}
+#mycar-news-dialog .mc-news-actions:has(> button[hidden]) { display: none; }
+#mycar-news-dialog .mc-news-action {
+  min-height: 44px;
+  padding: 3px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+}
+#mycar-news-dialog .mc-news-action:not(:disabled):hover { background: #ecfdf5; }
+#mycar-news-dialog :is(.mc-news-action, #mycar-news-scroll):focus-visible { outline: 2px solid #047857; outline-offset: -2px; }
+#mycar-news-dialog .mc-news-action:disabled { opacity: .55; }
+#mycar-news-dialog #mycar-news-list { padding: 0; }
+#mycar-news-dialog .mc-news-card-header {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+#mycar-news-dialog article .mc-news-card-header::before {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  background-size: 21px;
+}
+#mycar-news-dialog .mc-news-card-header h3 { overflow-wrap: anywhere; }
+#mycar-news-dialog .mc-news-meta { color: #20503c; font-size: 12px; line-height: 1.3; }
+#mycar-news-dialog .mc-news-card-header time { padding: 0; background: none; }
+#mycar-news-dialog .mc-news-card-content { margin-top: 8px; overflow-wrap: break-word; }
+#mycar-news-dialog .mc-news-card-content ul { list-style: disc outside; padding-inline-start: 1.25rem; }
+#mycar-news-dialog .mc-news-delete { display: grid; width: 44px; padding: 0; place-items: center; }
+#mycar-news-dialog .mc-news-delete svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#mycar-news-dialog .mc-news-footer { padding: 8px 14px; }
+#mycar-news-dialog .mc-news-footer-actions > button { flex: 1 1 105px; width: auto; }
+#mycar-news-dialog .mc-news-snackbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  margin-bottom: 6px;
+  background: #e0f2e7;
+  border-radius: 10px;
+  color: #145641;
+  font-size: 13px;
+}
+#mycar-news-dialog #mycar-news-status { margin: 0 0 6px; }
+#mycar-news-dialog #mycar-news-status:empty { margin: 0; }
+#mycar-news-dialog [hidden] { display: none; }
