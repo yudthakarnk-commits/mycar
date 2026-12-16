@@ -3096,3 +3096,28 @@ body:has(.mc-modal-veil:not(.hidden), #mycar-news-dialog[open], #mycar-service-d
 #vehicle-modal #vehicle-list-container > .border-emerald-500 > div:last-of-type {
   column-gap: 2px;
 }
+
+/* What's New notification actions */
+#mycar-news-dialog .mc-news-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 20px;
+}
+#mycar-news-dialog .mc-news-action {
+  min-height: 44px;
+  padding: 4px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+}
+#mycar-news-dialog .mc-news-action:not(:disabled):hover { background: #ecfdf5; }
+#mycar-news-dialog .mc-news-action:focus-visible { outline: 2px solid #047857; }
+#mycar-news-dialog .mc-news-action:disabled { opacity: .55; }
+#mycar-news-dialog .mc-news-action[hidden], #mycar-news-empty[hidden] { display: none; }
+#mycar-news-dialog article .mc-news-action { margin-top: 6px; }
+#mycar-news-status, #mycar-news-empty { margin: 8px 20px; }
+#mycar-news-status:empty { margin: 0; }

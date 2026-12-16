@@ -17,7 +17,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
     <!-- Precompiled Tailwind CSS (offline-ready) -->
-    <link rel="stylesheet" href="./assets/app.css?v=3.5.0-rc.2-production.1-premium.1.0.1">
+    <link rel="stylesheet" href="./assets/app.css?v=3.5.0-rc.2-production.1-premium.1.0.1-news112">
     <link rel="stylesheet" href="./assets/car-photos.css?v=3.5.0-rc.2-production.1">
     <link rel="stylesheet" href="./assets/tng-import.css?v=3.5.0-rc.2-production.1">
     <!-- MYCAR v3.1: critical hero layout is inline to avoid a mixed-cache layout. -->
@@ -869,7 +869,17 @@
         <form method="dialog"><button type="submit" class="mc-modal-close" aria-label="Close what's new"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
       </div>
       <p class="mc-news-intro">New features and improvements in MYCAR.</p>
-      <div id="mycar-news-list" class="mc-modal-scroll"></div>
+      <div class="mc-modal-scroll">
+        <div class="mc-news-actions" aria-label="Notification actions">
+          <button type="button" id="mycar-news-mark" class="mc-news-action">Mark all as read</button>
+          <button type="button" id="mycar-news-clear" class="mc-news-action">Clear all</button>
+          <button type="button" id="mycar-news-history" class="mc-news-action">Release history</button>
+          <button type="button" id="mycar-news-undo" class="mc-news-action" hidden>Undo delete</button>
+        </div>
+        <p id="mycar-news-status" role="status"></p>
+        <p id="mycar-news-empty" hidden>No notifications</p>
+        <div id="mycar-news-list"></div>
+      </div>
       <div class="mc-modal-footer"><button type="button" id="mycar-news-close" class="mc-modal-primary">Close</button></div>
     </dialog>
 <dialog id="mycar-service-dialog" aria-labelledby="mycar-service-title">
@@ -912,7 +922,7 @@
             <h3>Recent Entries</h3>
             <div id="quick-entry-recent"></div>
         </dialog>
-    <script src="./app.js?v=3.5.4-service-ui.1-qe111" defer></script>
+    <script src="./app.js?v=3.5.4-service-ui.1-qe111-news112" defer></script>
     <script src="./quick-entry.js?v=1.1.2" defer></script>
     <script src="./receipt-guard.js?v=3.5.0-ocr-v9-candidate.1" defer></script>
     <script src="./receipt-integrated-ui.js?v=3.5.0-ocr-v9-candidate.1" defer></script>

@@ -1338,7 +1338,7 @@
             });
         });
     
-/* MYCAR What's New V1: release-bundled announcements, device/account-local read state. */
+/* MYCAR What's New: account-local release inbox and release history. */
 (function(){
   'use strict';
   const releases=Object.freeze([
@@ -1368,35 +1368,56 @@
     {id:'whats-new-v1',date:null,title:"What's New",description:'Feature updates now appear in the notification bell. Tap the MYCAR logo to open App Logo & Brand.'},
     {id:'ocr-v9',date:'2026-11-29',title:'Fuel Receipt Scanner V9',description:'Scan fuel receipts, review extracted fields and save manually. Warm offline scanning is available after preparing the OCR package.'}
   ]);
-  let seen=new Set(), key=null;
   const el=id=>document.getElementById(id);
+  const keyFor=user=>user?.id?'mycar-production-news-v1:'+AuthManager.projectId+':'+user.id:null;
+  const visible=()=>releases.filter(release=>!dismissed.has(release.id));
+  const ids=values=>new Set(Array.isArray(values)?values.filter(value=>typeof value==='string'):[]);
+  let key=null, seen=new Set(), dismissed=new Set(), undo=[], history=false;
+  function load(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(key)||'[]');
+      seen=ids(Array.isArray(saved)?saved:saved?.seen);
+      dismissed=ids(saved?.dismissed);
+      return true;
+    }catch(_){return false;}
+  }
   function paint(){
-    const count=key?releases.filter(r=>!seen.has(r.id)).length:0;
+    const count=key?visible().filter(release=>!seen.has(release.id)).length:0;
     el('mycar-news-dot').hidden=!count;
     el('mycar-news-button').setAttribute('aria-label',count?"What's New: "+count+" unread updates":"What's New");
   }
   function reset(){
     const dialog=el('mycar-news-dialog');
-    if(dialog?.open)dialog.close();
-    seen=new Set();key=null;
-    if(el('mycar-news-dot'))paint();
+    if(dialog.open)dialog.close();
+    key=null;
+    seen=new Set();
+    dismissed=new Set();
+    undo=[];
+    history=false;
+    paint();
   }
   function start(user){
     reset();
-    if(!user?.id)return;
-    key='mycar-production-news-v1:'+AuthManager.projectId+':'+user.id;
-    try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))seen=new Set(saved.filter(v=>typeof v==='string'));}catch(_){}
+    key=keyFor(user);
+    if(key)load();
     paint();
   }
-  function open(){
-    if(!key||!AuthManager.currentUser||key!=='mycar-production-news-v1:'+AuthManager.projectId+':'+AuthManager.currentUser.id)return;
-    const dialog=el('mycar-news-dialog'),list=el('mycar-news-list');
-    if(dialog.open)return;
+  function render(){
+    const list=el('mycar-news-list');
+    const entries=history?releases:visible();
     list.replaceChildren();
-    for(const r of releases){
+    el('mycar-news-empty').hidden=entries.length>0;
+    el('mycar-news-mark').hidden=history;
+    el('mycar-news-mark').disabled=!entries.some(r=>!seen.has(r.id));
+    el('mycar-news-clear').hidden=history;
+    el('mycar-news-clear').disabled=!entries.length;
+    el('mycar-news-undo').hidden=history||!undo.some(id=>dismissed.has(id));
+    el('mycar-news-history').textContent=history?'Back to notifications':'Release history';
+    for(const r of entries){
       const article=document.createElement('article'),time=document.createElement('time'),title=document.createElement('h3');
       article.dataset.releaseId=r.id;
-      if(r.date)time.dateTime=r.date;time.textContent=(r.date||'This release')+(seen.has(r.id)?'':' · NEW');
+      if(r.date)time.dateTime=r.date;
+      time.textContent=(r.date||'This release')+(history||seen.has(r.id)?'':' · NEW');
       title.textContent=r.title;
       article.append(time,title);
       if(r.sections){
@@ -1417,17 +1438,100 @@
         desc.textContent=r.description;
         article.append(desc);
       }
+      if(!history){
+        const button=document.createElement('button');
+        button.type='button';
+        button.className='mc-news-action';
+        button.textContent='Delete';
+        button.setAttribute('aria-label','Delete notification: '+r.title);
+        button.addEventListener('click',()=>dismiss([r.id]));
+        article.append(button);
+      }
       list.append(article);
     }
-    dialog.showModal();
-    for(const r of releases)seen.add(r.id);
-    try{localStorage.setItem(key,JSON.stringify([...seen]));}catch(_){}
-    paint();
   }
+  function update(change,message){
+    if(!key||key!==keyFor(AuthManager.currentUser))return false;
+    const status=el('mycar-news-status');
+    if(!load()){
+      status.textContent='Unable to open saved notifications on this device.';
+      return false;
+    }
+    const nextSeen=new Set(seen),nextDismissed=new Set(dismissed);
+    change(nextSeen,nextDismissed);
+    try{
+      localStorage.setItem(key,JSON.stringify({seen:[...nextSeen],dismissed:[...nextDismissed]}));
+    }catch(_){
+      status.textContent='Unable to save notification changes on this device.';
+      return false;
+    }
+    seen=nextSeen;
+    dismissed=nextDismissed;
+    status.textContent=message;
+    paint();
+    return true;
+  }
+  function dismiss(notificationIds){
+    const added=[];
+    if(!update((_,next)=>{
+      for(const id of notificationIds){
+        if(next.has(id))continue;
+        next.add(id);
+        added.push(id);
+      }
+    },notificationIds.length===1?'Notification deleted.':'Notifications cleared.'))return;
+    if(added.length)undo=added;
+    render();
+    if(!el('mycar-news-undo').hidden)el('mycar-news-undo').focus();
+  }
+  function open(){
+    const dialog=el('mycar-news-dialog');
+    if(!key||key!==keyFor(AuthManager.currentUser)||dialog.open)return;
+    load();
+    history=false;
+    el('mycar-news-status').textContent='';
+    render();
+    paint();
+    dialog.showModal();
+  }
+  function bind(id,action){el('mycar-news-'+id).addEventListener('click',action);}
+  bind('button',open);
+  bind('close',()=>el('mycar-news-dialog').close());
+  bind('history',()=>{
+    history=!history;
+    el('mycar-news-status').textContent='';
+    render();
+  });
+  bind('clear',()=>{
+    const selected=visible().map(r=>r.id);
+    if(selected.length&&window.confirm('Clear all notifications on this device?'))dismiss(selected);
+  });
+  bind('mark',()=>{
+    if(update((next,hidden)=>{
+      for(const r of releases)if(!hidden.has(r.id))next.add(r.id);
+    },'Notifications marked as read.')){
+      render();
+      el('mycar-news-history').focus();
+    }
+  });
+  bind('undo',()=>{
+    if(update((_,next)=>{for(const id of undo)next.delete(id);},'Notifications restored.')){
+      undo=[];
+      render();
+      el('mycar-news-history').focus();
+    }
+  });
+  window.addEventListener('storage',event=>{
+    if(!key||event.key!==key||!load())return;
+    // Another open tab may have restored and dismissed the same release again.
+    undo=[];
+    paint();
+    if(el('mycar-news-dialog').open)render();
+  });
+  el('mycar-news-dialog').addEventListener('close',()=>{
+    if(!el('mycar-app-shell').hidden)el('mycar-news-button').focus();
+  });
   window.MYCARNews={start,reset};
-  el('mycar-news-button').addEventListener('click',open);
-  el('mycar-news-close').addEventListener('click',()=>el('mycar-news-dialog').close());
-  el('mycar-news-dialog').addEventListener('close',()=>{if(!el('mycar-app-shell').hidden)el('mycar-news-button').focus();});
 })();
 
 /* MYCAR Smart Service Reminder V1 */
