@@ -8,6 +8,17 @@
   const review = byId('quick-entry-review');
   const suggestions = byId('quick-entry-suggestions');
   const expand = byId('quick-entry-expand');
+  const tripStatus = document.createElement('p');
+  tripStatus.setAttribute('role','alert');
+  tripStatus.className = 'text-xs font-semibold text-rose-700';
+  tripStatus.style.gridColumn = '1 / -1';
+  tripStatus.hidden = true;
+  modal.querySelector('.mc-modal-footer').prepend(tripStatus);
+
+  function showTripStatus(message = '') {
+    tripStatus.textContent = message;
+    tripStatus.hidden = !message;
+  }
   const toll = 'Toll Pass / RFID / SmartTAG';
   const parking = 'Parking Fee';
   const otherExpense = 'Other Vehicle Expense';
@@ -73,6 +84,7 @@
     if (!draft) return;
     for (const input of draft.required) input.required = false;
     draft = null;
+    showTripStatus();
     delete modal.dataset.quickEntry;
     byId('quick-entry-form-vehicle').textContent = '';
     expand.hidden = true;
@@ -118,8 +130,19 @@
   function addSuggestion(id, label, value, format = String) {
     if (!Number.isFinite(Number(value)) || Number(value) <= 0) return;
     suggestions.append(makeButton(label + ' ' + format(value), () => {
-      if (draft && matches(draft)) setField(id,value);
+      if (!draft || !matches(draft)) return;
+      setField(id,value);
+      if (id === 'trip-start-odo') {
+        byId(id).dataset.autoStart = '';
+        byId('trip-start-hint').textContent = 'Suggested start confirmed. Edit if needed.';
+        showTripStatus();
+      }
     }));
+  }
+
+  function offerTripStart(value) {
+    suggestions.replaceChildren();
+    addSuggestion('trip-start-odo','Use suggested start',value,n => n + ' km');
   }
 
   function openEntry(key, source, repeat, scan = false) {
@@ -164,7 +187,8 @@
       start.value = '';
       start.dataset.autoStart = '';
       setField('trip-purpose',last.purpose);
-      addSuggestion('trip-start-odo','Use suggested start',priorStart,n => n + ' km');
+      byId('trip-start-hint').textContent = 'Enter the starting odometer or use the suggestion.';
+      offerTripStart(priorStart);
     } else if (repeat) {
       setField('other-desc',repeat.description);
     }
@@ -226,6 +250,22 @@
     byId('field-date').focus({preventScroll:true});
   });
 
+  byId('field-date').addEventListener('change', () => {
+    queueMicrotask(() => {
+      if (draft?.formType !== 'trip' || !matches(draft)) return;
+      const start = byId('trip-start-odo');
+      if (start.dataset.autoStart === 'yes') offerTripStart(start.value);
+    });
+  });
+  form.addEventListener('input', () => {
+    if (draft?.formType === 'trip') showTripStatus();
+  });
+  form.addEventListener('invalid',event => {
+    if (draft?.formType !== 'trip' || !tripStatus.hidden) return;
+    const label = {'field-date':'Date','trip-start-odo':'Start odometer','trip-end-odo':'End odometer'}[event.target.id];
+    if (label) showTripStatus(label + ': ' + event.target.validationMessage);
+  },true);
+
   form.addEventListener('submit',event => {
     // The established submit handler saves synchronously and closes the modal.
     // A queued second submission after that close must never create another record.
@@ -236,13 +276,27 @@
       event.stopImmediatePropagation();
       if (!modal.classList.contains('hidden')) {
         const status = byId('quick-entry-review-label');
-        status.textContent = matches(draft)
+        const message = matches(draft)
           ? 'Confirm the starting odometer by entering it or choosing the suggestion.'
           : 'The active account or vehicle changed. Close this form and start again.';
+        if (draft.formType === 'trip') showTripStatus(message);
+        else status.textContent = message;
       }
       return;
     }
     if (!draft) return;
+    if (draft.formType === 'trip') {
+      const start = Number(byId('trip-start-odo').value) || 0;
+      const end = Number(byId('trip-end-odo').value) || 0;
+      if (!(end >= start && end > 0)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        showTripStatus('Enter a positive end odometer that is at least the starting odometer.');
+        byId('trip-end-odo').focus({preventScroll:true});
+        return;
+      }
+      showTripStatus();
+    }
     const collection = {fuel:'fuel', maintenance:'maintenance', tax:'tax', trip:'trips', other:'other'}[draft.formType];
     const records = dbData[collection];
     const before = records.length;
